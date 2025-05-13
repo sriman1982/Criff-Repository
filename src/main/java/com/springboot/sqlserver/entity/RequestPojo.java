@@ -1,7 +1,11 @@
 package com.springboot.sqlserver.entity;
 
+import java.util.UUID;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -9,8 +13,9 @@ import jakarta.persistence.Table;
 @Table(name = "request_data")
 public class RequestPojo {
 	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	@Column(name = "reqNo")
-	private int reqNo;
+	private UUID reqNo;
 	
 	private String refid,nAME, aKA, dOB, aGE_aS_oN, id_type_1,id_value_1,id_type_2,id_value_2,address,phone,gender,eMAILS, bRANCH, kENDRA, mBR_ID, cREDIT_iNQ_pURPS_tYP,
 			cREDIT_iNQ_pURPS_tYP_dESC, cREDIT_iNQUIRY_sTAGE, cREDIT_rPT_iD, cREDIT_rEQ_tYP, cREDIT_rPT_tRN_dT_tM,
@@ -24,11 +29,13 @@ public class RequestPojo {
 		this.gender = gender;
 	}
 
-	public int getReqNo() {
+	
+
+	public UUID getReqNo() {
 		return reqNo;
 	}
 
-	public void setReqNo(int reqNo) {
+	public void setReqNo(UUID reqNo) {
 		this.reqNo = reqNo;
 	}
 

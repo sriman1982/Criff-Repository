@@ -1,7 +1,11 @@
 package com.springboot.sqlserver.entity;
 
+import java.util.UUID;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -10,19 +14,20 @@ import jakarta.persistence.Table;
 public class GrpSecondarySummary {
 
 	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	@Column(name = "grpsno")
-	private int grpsno;
+	private UUID grpsno;
 	
 	private String refId,timestamp;
 	
 	private String nO_oF_dEFAULT_aCCOUNTS, tOTAL_rESPONSES, nO_oF_cLOSED_aCCOUNTS, nO_oF_aCTIVE_aCCOUNTS,
 			nO_oF_oTHER_mFIS, nO_oF_oWN_mFIS;
 
-	public int getGrpsno() {
+	public UUID getGrpsno() {
 		return grpsno;
 	}
 
-	public void setGrpsno(int grpsno) {
+	public void setGrpsno(UUID grpsno) {
 		this.grpsno = grpsno;
 	}
 

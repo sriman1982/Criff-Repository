@@ -1,35 +1,39 @@
 package com.springboot.sqlserver.entity;
 
+import java.util.UUID;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-
 
 @Entity
 @Table(name = "request_address")
 public class Address {
 	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	@Column(name = "adno")
-	private int adno;
-	
-	private int reqno;
-	
-	private  String refId, aDDRESS,timestamp;
+	private UUID adno;
 
-	public Integer getAdno() {
+	private int reqno;
+
+	private String refId, aDDRESS, timestamp;
+
+	public UUID getAdno() {
 		return adno;
 	}
 
-	public void setAdno(Integer adno) {
+	public void setAdno(UUID adno) {
 		this.adno = adno;
 	}
 
-	public Integer getReqno() {
+	public int getReqno() {
 		return reqno;
 	}
 
-	public void setReqno(Integer reqno) {
+	public void setReqno(int reqno) {
 		this.reqno = reqno;
 	}
 

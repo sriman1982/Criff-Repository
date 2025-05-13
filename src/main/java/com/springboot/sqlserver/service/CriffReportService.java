@@ -1,5 +1,6 @@
 package com.springboot.sqlserver.service;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
@@ -20,6 +21,7 @@ import javax.xml.xpath.XPathFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -38,7 +40,7 @@ import com.springboot.sqlserver.entity.GrpPrimarySummeryPojo;
 import com.springboot.sqlserver.entity.GrpSecondarySummary;
 import com.springboot.sqlserver.entity.GrpSummary;
 import com.springboot.sqlserver.entity.HeaderPojo;
-
+import com.springboot.sqlserver.entity.NameVariationPojo;
 import com.springboot.sqlserver.entity.PanVariationsPojo;
 import com.springboot.sqlserver.entity.PassporVariationPojo;
 import com.springboot.sqlserver.entity.PhoneVariationPojo;
@@ -50,6 +52,7 @@ import com.springboot.sqlserver.entity.RequestPojo;
 import com.springboot.sqlserver.entity.ResponsePojo;
 import com.springboot.sqlserver.entity.ScorePojo;
 import com.springboot.sqlserver.entity.ScoringFactores;
+//import com.springboot.sqlserver.entity.ScoringFactores;
 import com.springboot.sqlserver.entity.SecondaryAccountsSummary;
 import com.springboot.sqlserver.entity.SecondarySummary;
 import com.springboot.sqlserver.entity.StatusDetails;
@@ -84,7 +87,7 @@ import com.springboot.sqlserver.repository.ISecondarySummaryRepository;
 import com.springboot.sqlserver.repository.IStatusDetailsRepository;
 import com.springboot.sqlserver.repository.ISummaryRepository;
 import com.springboot.sqlserver.repository.IVoterVariationRepository;
-import com.springboot.sqlserver.repository.NameVariationPojo;
+
 import com.springboot.sqlserver.util.CriffUtil;
 
 @Service
@@ -92,7 +95,7 @@ public class CriffReportService {
 
 	@Autowired
 	IHeaderRepository headerRepo;
-	
+
 	@Autowired
 	ICriffRepository criffRepo;
 
@@ -107,7 +110,7 @@ public class CriffReportService {
 
 	@Autowired
 	INameVariationRepository nameVariationRepo;
-	
+
 	@Autowired
 	IAddressVariationRepository addressVariationRepo;
 
@@ -181,104 +184,150 @@ public class CriffReportService {
 	private static XPath xPath = XPathFactory.newInstance().newXPath();
 	private static Object result;
 	private static Node nNode;
-	private static String refId;
 	private static String timestamp = new CriffUtil().timeStamp();
 	private static XPathExpression exprs = null;
 
-	public int save(Criff criff) throws ParserConfigurationException, SAXException, IOException,
+	// @Scheduled(cron = "0 0/1 * * * *") // every 1 min
+	// public void runCronJob() {
+	// logger.info("Executing scheduled task at: " + new java.util.Date());
+	// Criff c = getCriffRecord();
+	// Your business logic here
+	// }
+
+	public void praseXml(Criff criff) throws ParserConfigurationException, SAXException, IOException,
 			XPathExpressionException, GeneralSecurityException, InterruptedException {
 		// TODO Auto-generated method stub
-		logger.info(criff.toString());
-		if(criff.getCriffXmlUrl().contains("xml"))
-		{
-			logger.info("valid XML");
-			DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-			DocumentBuilder builder = factory.newDocumentBuilder();
-			Document doc = builder.parse(criff.getCriffXmlUrl());
-			doc.getDocumentElement().normalize();
-			refId=criff.getCibilid();
-			//int criffData = criffTable(criff);
-			
-			int printableReportStatus = printableR(doc);
-			int headerDataStatus = headerData(doc);
-			int statusData = statusDetails(doc);
-			int requestDataStatus = requestData(doc,criff);
-			int nameVariationStatus = nameVariation(doc);
-			int addressVariatonStatus = adderssVariation(doc);
-			int panVariationStatus = panVariation(doc);
-			int dlVariationStatus = dlVariation(doc);
-			int dobVariationStatus = dobVariation(doc);
-			int voterVariationStatus = voterVariation(doc);
-			int passPortVariationStatus = passPortVariation(doc);
-			int phVariationStatus = phVariation(doc);
-			int rationCardVariationStatus = rationCardVariation(doc);
-			int emailVaiationStatus = emailVaiation(doc);
-			int derivedAttributes = derivedAt(doc);
-			int primaryAcSummary = primaryAc(doc);
-			int secondAcSummary = secondAc(doc);
-			int alertStatus = alertS(doc);
-			int scoreStatus = scoreS(doc);
-			int enquiryHistoryStatus = enqhistory(doc);
-			int responseStatus = responseS(doc);
-			int priamarySummaryStatus = priamaryS(doc);
-			int secondarySummaryStatus = secondaryS(doc);
-			int summaryStatus = summaryS(doc);
-			int grpPrimarySummaryStatus = grpPrimaryS(doc);
-			int grpSecondarySummaryStatus = grpSecondaryS(doc);
-			int grpSummaryStatus = grpSummaryS(doc);
-			
-			logger.info("printableReportStatus"+printableReportStatus);
-			logger.info("headerDataStatus"+headerDataStatus);
-			logger.info("statusData"+statusData);
-			logger.info("requestDataStatus"+requestDataStatus);
-			logger.info("nameVariationStatus"+nameVariationStatus);
-			logger.info("addressVariatonStatus"+addressVariatonStatus);
-			logger.info("panVariationStatus"+panVariationStatus);
-			logger.info("dlVariationStatus"+dlVariationStatus);
-			
-			logger.info("derivedAttributes"+derivedAttributes);
-			logger.info("emailVaiationStatus"+emailVaiationStatus);
-			logger.info("rationCardVariationStatus"+rationCardVariationStatus);
-			logger.info("phVariationStatus"+phVariationStatus);
-			logger.info("passPortVariationStatus"+passPortVariationStatus);
-			logger.info("voterVariationStatus"+voterVariationStatus);
-			logger.info("dobVariationStatus "+dobVariationStatus);
-			
-			logger.info("primaryAcSummary "+primaryAcSummary);
-			logger.info("derivedAttributes "+derivedAttributes);
-			logger.info("emailVaiationStatus "+emailVaiationStatus);
-			logger.info("rationCardVariationStatus "+rationCardVariationStatus);
-			logger.info("phVariationStatus "+phVariationStatus);
-			logger.info("passPortVariationStatus "+passPortVariationStatus);
-			logger.info("voterVariationStatus "+voterVariationStatus);
-			logger.info("dobVariationStatus "+dobVariationStatus);
-			
-			logger.info("grpSecondarySummaryStatus "+grpSecondarySummaryStatus);
-			logger.info("grpPrimarySummaryStatus "+grpPrimarySummaryStatus);
-			logger.info("summaryStatus "+summaryStatus);
-			logger.info("secondarySummaryStatus "+secondarySummaryStatus);
-			logger.info("priamarySummaryStatus "+priamarySummaryStatus);
-			logger.info("responseStatus "+responseStatus);
-			logger.info("enquiryHistoryStatus "+enquiryHistoryStatus);
-			logger.info("scoreStatus "+scoreStatus);
-			logger.info("alertStatus "+alertStatus);
-			logger.info("secondAcSummary "+secondAcSummary);
-			logger.info("grpSummaryStatus:: "+grpSummaryStatus);
-			logger.info("completed");
-			return 1;
+		logger.info("CIBILI ID:: " + criff.getCibilid());
+		logger.info(
+				"Execution process starts here.......................................................................");
+		logger.info("CIBILI ID:: " + criff);
+		try {
+			if (criff.getCriffXmlUrl().contains("xml")) {
+				logger.info("valid XML");
+				DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+				DocumentBuilder builder = factory.newDocumentBuilder();
+				Document doc = builder.parse(criff.getCriffXmlUrl());
+				doc.getDocumentElement().normalize();
+				String refId = criff.getCibilid();
+				responseS(doc, refId);
+				subTask(doc, refId, criff);
+				logger.info("builder" + builder);
+				logger.info("factory" + factory);
+				logger.info("doc" + doc);
+			} else {
+				logger.info("not a valid XML");
+			}
+		} catch (Exception e) {
+			logger.info("Invalid XML:: " + e);
 		}
-		else {
-			logger.info("not a valid XML");
-			return 0;
-		}
+		logger.info(
+				"Execution process ends here.......................................................................");
 	}
-	/*private int criffTable(Criff criff) {
+
+	public void xmlGeneration(Criff criff) throws ParserConfigurationException, SAXException, IOException,
+			XPathExpressionException, GeneralSecurityException, InterruptedException {
+		logger.info("CIBILI ID:: " + criff.getCibilid());
+		logger.info(
+				"Execution process starts here.......................................................................");
+		try {
+			if (criff.getCriffXmlUrl().contains("xml")) {
+				logger.info("valid XML");
+				String getFirstSetXml = new CriffUtil().getFirstXmlPart(criff.getCriffXmlUrl());
+				//logger.info("first Oocr:  "+getFirstSetXml);
+				ByteArrayInputStream input = new ByteArrayInputStream(getFirstSetXml.toString().getBytes());
+				DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+				DocumentBuilder builder = factory.newDocumentBuilder();
+				Document doc = builder.parse(input);
+				doc.getDocumentElement().normalize();
+				String refId = criff.getCibilid();
+				responseS(doc, refId);
+				subTask(doc, refId, criff);
+				logger.info("doc:  "+doc);
+				
+			} else {
+				logger.info("not a valid XML");
+			}
+		} catch (Exception e) {
+			logger.info("Invalid XML:: " + e);
+		}
+		logger.info(
+				"Execution process ends here.......................................................................");
+	}
+
+	private void subTask(Document doc, String refId, Criff criff)
+			throws XPathExpressionException, InterruptedException {
 		// TODO Auto-generated method stub
-		criffRepo.save(criff);
-		return 1;
-	}*/
-	
-	private int headerData(Document doc) throws XPathExpressionException {
+		printableR(doc, refId);
+		headerData(doc, refId);
+		statusDetails(doc, refId);
+		requestData(doc, criff, refId);
+		nameVariation(doc, refId);
+		adderssVariation(doc, refId);
+		panVariation(doc, refId);
+		dlVariation(doc, refId);
+		dobVariation(doc, refId);
+		voterVariation(doc, refId);
+		passPortVariation(doc, refId);
+		phVariation(doc, refId);
+		rationCardVariation(doc, refId);
+		emailVaiation(doc, refId);
+		derivedAt(doc, refId);
+		primaryAc(doc, refId);
+		secondAc(doc, refId);
+		alertS(doc, refId);
+		scoreS(doc, refId);
+		enqhistory(doc, refId);
+		priamaryS(doc, refId);
+		secondaryS(doc, refId);
+		summaryS(doc, refId);
+		grpPrimaryS(doc, refId);
+		grpSecondaryS(doc, refId);
+		grpSummaryS(doc, refId);
+		criffTable(criff, refId);
+	}
+
+	/*
+	 * public void loanInfo(Criff criff) throws ParserConfigurationException,
+	 * SAXException, IOException, XPathExpressionException,
+	 * GeneralSecurityException, InterruptedException { int status = 0;
+	 * logger.info("CIBILI ID:: " + criff.getCibilid()); String cibilId =
+	 * criff.getCibilid(); // int st = respPojoRepo.deleteByRefId(cibilId);
+	 * logger.info(
+	 * "Execution process starts here......................................................................."
+	 * ); try { if (criff.getCriffXmlUrl().contains("xml")) {
+	 * logger.info("valid XML"); DocumentBuilderFactory factory =
+	 * DocumentBuilderFactory.newInstance(); DocumentBuilder builder =
+	 * factory.newDocumentBuilder(); Document doc =
+	 * builder.parse(criff.getCriffXmlUrl()); doc.getDocumentElement().normalize();
+	 * String refId = criff.getCibilid();
+	 * 
+	 * int responseStatus = responseS(doc, refId); logger.info("responseStatus " +
+	 * responseStatus); logger.info("completed"); status = 1; } else {
+	 * logger.info("not a valid XML"); } } catch (Exception e) {
+	 * logger.info("Invalid XML:: " + e); } logger.info(
+	 * "Execution process ends here......................................................................."
+	 * ); }
+	 */
+
+	private void criffTable(Criff criff, String refId) {
+		String time = new CriffUtil().timeStamp();
+		logger.info("time " + time);
+		try {
+			Criff c = criffRepo.findByCibilid(refId).get();
+			if (c != null) {
+				c.setDbstatus("COMPLETED");
+				c.setCompletiontime(time);
+				c.setStatus("COMPLETED");
+				criffRepo.save(c);
+			}
+			logger.info("criff record inserted::: ");
+		} catch (Exception e) {
+			logger.info("error::: " + e);
+		}
+
+	}
+
+	private void headerData(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		exprs = xPath.compile("/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/HEADER");
 		result = exprs.evaluate(doc, XPathConstants.NODE);
@@ -287,7 +336,7 @@ public class CriffReportService {
 			HeaderPojo headerPojo = new HeaderPojo();
 			if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 				Element eElement = (Element) nNode;
-				headerPojo.setHno(new CriffUtil().ranDomNum());
+				// headerPojo.setHno(new CriffUtil().ranDomNum());
 				headerPojo.setRefid(refId);
 				headerPojo.settIME_sTAMP(timestamp);
 				if (eElement.getElementsByTagName("DATE-OF-REQUEST").item(0) != null) {
@@ -325,17 +374,15 @@ public class CriffReportService {
 				}
 
 				if (eElement.getElementsByTagName("REPORT-ID").item(0) != null) {
-					//refId=eElement.getElementsByTagName("REPORT-ID").item(0).getTextContent();
+					// refId=eElement.getElementsByTagName("REPORT-ID").item(0).getTextContent();
 					headerPojo.setrEPORT_iD(refId);
 				} else {
 					headerPojo.setrEPORT_iD("NA");
 				}
 				try {
 					if (headerPojo != null) {
-						System.out.println(headerPojo);
-						logger.info("headerPojo :: "+headerPojo.toString());
+						logger.info("headerPojo :: " + refId);
 						headerRepo.save(headerPojo);
-						return 1;
 					}
 				} catch (Exception e) {
 					logger.info("headers data insertion error:: " + e);
@@ -344,10 +391,9 @@ public class CriffReportService {
 		} catch (Exception e) {
 			logger.info("headers data parsing error:: " + e);
 		}
-		return 0;
 	}
-	
-	private int printableR(Document doc) throws XPathExpressionException {
+
+	private void printableR(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		exprs = xPath.compile("/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/PRINTABLE-REPORT");
 		result = exprs.evaluate(doc, XPathConstants.NODE);
@@ -367,20 +413,18 @@ public class CriffReportService {
 				} else {
 					printableReportPojo.setfILE_nAME("NA");
 				}
-				printableReportPojo.setPno(new CriffUtil().ranDomNum());
+				// printableReportPojo.setPno(new CriffUtil().ranDomNum());
 				printableReportPojo.setRefId(refId);
 				printableReportPojo.setTimestamp(timestamp);
 				printRepo.save(printableReportPojo);
 			}
-			logger.info("printable Report :: " +printableReportPojo.toString());
-			return 1;
+			logger.info("printable Report :: " + refId);
 		} catch (Exception e) {
 			logger.info("printable insertion error:: " + e);
 		}
-		return 0;
 	}
 
-	private int enqhistory(Document doc) throws XPathExpressionException {
+	private void enqhistory(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		EnquiryHistoryPojo enquiryHistoryPojo = null;
 		exprs = xPath.compile("count(/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/INQUIRY-HISTORY/HISTORY)");
@@ -394,7 +438,7 @@ public class CriffReportService {
 				enquiryHistoryPojo = new EnquiryHistoryPojo();
 				if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 					Element eElement = (Element) nNode;
-					enquiryHistoryPojo.setEno(new CriffUtil().ranDomNum());
+					// enquiryHistoryPojo.setEno(new CriffUtil().ranDomNum());
 					enquiryHistoryPojo.setRefid(refId);
 					enquiryHistoryPojo.setTimestamp(timestamp);
 					if (eElement.getElementsByTagName("MEMBER-NAME").item(0) != null) {
@@ -431,62 +475,70 @@ public class CriffReportService {
 					} else {
 						enquiryHistoryPojo.setrEMARK("NA");
 					}
-					logger.info("enquiryHistoryPojo:: "+enquiryHistoryPojo.toString());
+					logger.info("enquiryHistoryPojo:: " + enquiryHistoryPojo.getEno() + i + " refId " + refId);
 					enquiryRepo.save(enquiryHistoryPojo);
 				}
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("enquiry history insertion error:: " + e);
 		}
-		return 0;
 	}
 
-	private int scoreS(Document doc) throws XPathExpressionException {
+	private void scoreS(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		ScorePojo scorePojo = new ScorePojo();
 		exprs = xPath.compile("/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/SCORES/SCORE");
 		result = exprs.evaluate(doc, XPathConstants.NODE);
 		nNode = (Node) result;
-		try {
-			if (nNode.getNodeType() == Node.ELEMENT_NODE) {
-				Element eElement = (Element) nNode;
-				scorePojo.setSid(new CriffUtil().ranDomNum());
-				scorePojo.setRefId(refId);
-				scorePojo.setTimestamp(timestamp);
-				
-				if (eElement.getElementsByTagName("SCORE-TYPE").item(0) != null) {
-					scorePojo.setsCORE_tYPE(eElement.getElementsByTagName("SCORE-TYPE").item(0).getTextContent());
-				} else {
-					scorePojo.setsCORE_tYPE("NA");
-				}
+		if (nNode != null) {
+			try {
+				if (nNode.getNodeType() == Node.ELEMENT_NODE) {
+					Element eElement = (Element) nNode;
+					// scorePojo.setSid(new CriffUtil().ranDomNum());
+					scorePojo.setRefId(refId);
+					scorePojo.setTimestamp(timestamp);
 
-				if (eElement.getElementsByTagName("SCORE-VALUE").item(0) != null) {
-					scorePojo.setsCORE_vALUE(eElement.getElementsByTagName("SCORE-VALUE").item(0).getTextContent());
-				} else {
-					scorePojo.setsCORE_vALUE("NA");
-				}
+					if (eElement.getElementsByTagName("SCORE-TYPE").item(0) != null) {
+						scorePojo.setsCORE_tYPE(eElement.getElementsByTagName("SCORE-TYPE").item(0).getTextContent());
+					} else {
+						scorePojo.setsCORE_tYPE("NA");
+					}
 
-				if (eElement.getElementsByTagName("SCORE-FACTORS").item(0) != null) {
-					scorePojo.setsCORE_fACTORS(eElement.getElementsByTagName("SCORE-FACTORS").item(0).getTextContent());
-					scorePojo = new ScoringFactores().sc(scorePojo);//scorePojo.getsCORE_fACTORS();
-				} else {
-					scorePojo.setsCORE_fACTORS("NA");
+					if (eElement.getElementsByTagName("SCORE-VALUE").item(0) != null) {
+						scorePojo.setsCORE_vALUE(eElement.getElementsByTagName("SCORE-VALUE").item(0).getTextContent());
+					} else {
+						scorePojo.setsCORE_vALUE("-1");
+					}
+
+					if (eElement.getElementsByTagName("SCORE-FACTORS").item(0) != null) {
+						scorePojo.setsCORE_fACTORS(
+								eElement.getElementsByTagName("SCORE-FACTORS").item(0).getTextContent());
+						scorePojo = new ScoringFactores().sc(scorePojo);// scorePojo.getsCORE_fACTORS();
+					} else {
+						scorePojo.setsCORE_fACTORS("NA");
+					}
+					logger.info("SCORE:: " + scorePojo.getSid() + " refId " + refId);
+					logger.info("scorePojo:: " +scorePojo);
+					scoreRepo.save(scorePojo);
+
 				}
-				logger.info("SCORE:: "+scorePojo.toString());
-				scoreRepo.save(scorePojo);
+			} catch (Exception e) {
 
 			}
-			return 1;
-		} catch (Exception e) {
-			logger.info("Scores insertion error:: " + e);
 		}
-		return 0;
+
+		else {
+			scorePojo.setRefId(refId);
+			scorePojo.setTimestamp(timestamp);
+			scorePojo.setsCORE_tYPE("NA");
+			scorePojo.setsCORE_vALUE("NA");
+			scorePojo.setsCORE_fACTORS("NA");
+			scoreRepo.save(scorePojo);
+		}
+
 	}
 
-	
-
-	private int grpSummaryS(Document doc) throws XPathExpressionException {
+	private void grpSummaryS(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		GrpSummary grpsummary = new GrpSummary();
 		exprs = xPath.compile("/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/GRP-RESPONSES/SUMMARY");
@@ -495,7 +547,7 @@ public class CriffReportService {
 		try {
 			if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 				Element eElement = (Element) nNode;
-				grpsummary.setGsno(new CriffUtil().ranDomNum());
+				// grpsummary.setGsno(new CriffUtil().ranDomNum());
 				grpsummary.setRefId(refId);
 				grpsummary.setTimestamp(timestamp);
 				if (eElement.getElementsByTagName("STATUS").item(0) != null) {
@@ -545,17 +597,15 @@ public class CriffReportService {
 				} else {
 					grpsummary.setnO_oF_oWN_mFIS("NA");
 				}
-				logger.info("grpsummary "+ grpsummary.toString());
+				logger.info("grpsummary " + grpsummary.getGsno() + " refId " + refId);
 				igrpsumRepo.save(grpsummary);
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("grp insertion summary error::" + e);
 		}
-		return 0;
 	}
 
-	private int grpSecondaryS(Document doc) throws XPathExpressionException {
+	private void grpSecondaryS(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		GrpSecondarySummary grpsecondarySummary = new GrpSecondarySummary();
 		exprs = xPath.compile("/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/GRP-RESPONSES/SECONDARY-SUMMARY");
@@ -564,7 +614,7 @@ public class CriffReportService {
 		try {
 			if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 				Element eElement = (Element) nNode;
-				grpsecondarySummary.setGrpsno(new CriffUtil().ranDomNum());
+				// grpsecondarySummary.setGrpsno(new CriffUtil().ranDomNum());
 				grpsecondarySummary.setRefId(refId);
 				grpsecondarySummary.setTimestamp(timestamp);
 				if (eElement.getElementsByTagName("NO-OF-DEFAULT-ACCOUNTS").item(0) != null) {
@@ -603,17 +653,15 @@ public class CriffReportService {
 				} else {
 					grpsecondarySummary.setnO_oF_oWN_mFIS("NA");
 				}
-				logger.info("grpsecondarySummary:: "+ grpsecondarySummary.toString());
+				logger.info("grpsecondarySummary:: " + grpsecondarySummary.getGrpsno() + " refId " + refId);
 				igrpSecondaryRepo.save(grpsecondarySummary);
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("Grp secondary data insertion error:: " + e);
 		}
-		return 0;
 	}
 
-	private int grpPrimaryS(Document doc) throws XPathExpressionException {
+	private void grpPrimaryS(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		GrpPrimarySummeryPojo grpprimarySummaryPojo = new GrpPrimarySummeryPojo();
 		exprs = xPath.compile("/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/GRP-RESPONSES/PRIMARY-SUMMARY");
@@ -622,7 +670,7 @@ public class CriffReportService {
 		try {
 			if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 				Element eElement = (Element) nNode;
-				grpprimarySummaryPojo.setGrpno(new CriffUtil().ranDomNum());
+				// grpprimarySummaryPojo.setGrpno(new CriffUtil().ranDomNum());
 				grpprimarySummaryPojo.setRefId(refId);
 				grpprimarySummaryPojo.setTimestamp(timestamp);
 				if (eElement.getElementsByTagName("NO-OF-DEFAULT-ACCOUNTS").item(0) != null) {
@@ -661,17 +709,15 @@ public class CriffReportService {
 				} else {
 					grpprimarySummaryPojo.setnO_oF_oWN_mFIS("NA");
 				}
-				logger.info("grpprimarySummaryPojo :: "+ grpprimarySummaryPojo.toString());
+				logger.info("grpprimarySummaryPojo :: " + grpprimarySummaryPojo.getGrpno() + " refId " + refId);
 				igrpPrimaryRepo.save(grpprimarySummaryPojo);
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("grp primary data insertion error:: " + e);
 		}
-		return 0;
 	}
 
-	private int summaryS(Document doc) throws XPathExpressionException {
+	private void summaryS(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		Summary summary = new Summary();
 		exprs = xPath.compile("/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/INDV-RESPONSES/SUMMARY");
@@ -680,7 +726,7 @@ public class CriffReportService {
 		try {
 			if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 				Element eElement = (Element) nNode;
-				summary.setInso(new CriffUtil().ranDomNum());
+				// summary.setInso(new CriffUtil().ranDomNum());
 				summary.setRefId(refId);
 				summary.setTimestamp(timestamp);
 				if (eElement.getElementsByTagName("STATUS").item(0) != null) {
@@ -731,17 +777,15 @@ public class CriffReportService {
 				} else {
 					summary.setnO_oF_oWN_mFIS("NA");
 				}
-				logger.info("summary:: "+ summary.toString());
+				logger.info("summary:: " + summary.getInso() + " Refid " + refId);
 				isumRepo.save(summary);
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("grp summary insertion data :: " + e);
 		}
-		return 0;
 	}
 
-	private int secondaryS(Document doc) throws XPathExpressionException {
+	private void secondaryS(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		SecondarySummary secondarySummary = new SecondarySummary();
 		exprs = xPath.compile("/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/INDV-RESPONSES/SECONDARY-SUMMARY");
@@ -750,7 +794,7 @@ public class CriffReportService {
 		try {
 			if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 				Element eElement = (Element) nNode;
-				secondarySummary.setIsno(new CriffUtil().ranDomNum());
+				// secondarySummary.setIsno(new CriffUtil().ranDomNum());
 				secondarySummary.setRefId(refId);
 				secondarySummary.setTimestamp(timestamp);
 				if (eElement.getElementsByTagName("NO-OF-DEFAULT-ACCOUNTS").item(0) != null) {
@@ -794,17 +838,15 @@ public class CriffReportService {
 				} else {
 					secondarySummary.setnO_oF_oWN_mFIS("NA");
 				}
-				logger.info("secondarySummary:: "+ secondarySummary.toString());
+				logger.info("secondarySummary:: " + secondarySummary.getIsno() + " refId " + refId);
 				isecondarySumRepo.save(secondarySummary);
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("secondary summary insertion data error:: " + e);
 		}
-		return 0;
 	}
 
-	private int priamaryS(Document doc) throws XPathExpressionException {
+	private void priamaryS(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		PrimarySummeryPojo primarySummaryPojo = new PrimarySummeryPojo();
 		exprs = xPath.compile("/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/INDV-RESPONSES/PRIMARY-SUMMARY");
@@ -813,7 +855,7 @@ public class CriffReportService {
 		try {
 			if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 				Element eElement = (Element) nNode;
-				primarySummaryPojo.setIndno(new CriffUtil().ranDomNum());
+				// primarySummaryPojo.setIndno(new CriffUtil().ranDomNum());
 				primarySummaryPojo.setRefId(refId);
 				primarySummaryPojo.setTimestamp(timestamp);
 				if (eElement.getElementsByTagName("NO-OF-DEFAULT-ACCOUNTS").item(0) != null) {
@@ -857,324 +899,320 @@ public class CriffReportService {
 				} else {
 					primarySummaryPojo.setnO_oF_oWN_mFIS("NA");
 				}
-				logger.info("primarySummaryPojo:: "+ primarySummaryPojo.toString());
+				logger.info("primarySummaryPojo:: " + primarySummaryPojo.getIndno() + " RefId " + refId);
 				iprimarySumRepo.save(primarySummaryPojo);
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info(" priamry summary data insertion error:: " + e);
 		}
-		return 0;
 	}
 
-	/*public static void main(String[] args) throws XPathExpressionException, SAXException, IOException, ParserConfigurationException {
-		CriffReportService cs = new CriffReportService();
-		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-		DocumentBuilder builder = factory.newDocumentBuilder();
-		Document doc = builder.parse("http://3.6.24.30:8088/PDF/c973ad97_criff.xml");
-		doc.getDocumentElement().normalize();
-		cs.responseS(doc);
-	}*/
-	private int responseS(Document doc) throws XPathExpressionException {
+	private void responseS(Document doc, String refId) throws XPathExpressionException, InterruptedException {
 		// TODO Auto-generated method stub
 		ResponsePojo respPojo = null;
-		// List<ResponsePojo> resList = new ArrayList<ResponsePojo>();
-		exprs = xPath.compile("count(//INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/RESPONSES/RESPONSE)");
-		result = exprs.evaluate(doc, XPathConstants.NUMBER);
-		Double count = (Double) result;
 		String actualS = null;
 		try {
-			for (double i = 1; i <= count; i++) {
-				exprs = xPath.compile(
-						"/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/RESPONSES/RESPONSE[" + i + "]/LOAN-DETAILS");
-				result = exprs.evaluate(doc, XPathConstants.NODE);
-				nNode = (Node) result;
-				respPojo = new ResponsePojo();
-				if (nNode.getNodeType() == Node.ELEMENT_NODE) {
-					Element eElement = (Element) nNode;
-					respPojo.setResno(new CriffUtil().ranDomNum());
-					respPojo.setRefId(refId);
-					respPojo.setTimestamp(timestamp);
-					if (eElement.getElementsByTagName("ACCT-NUMBER").item(0) != null) {
-						respPojo.setaCCT_nUMBER(
-								eElement.getElementsByTagName("ACCT-NUMBER").item(0).getTextContent());
-					} else {
-						respPojo.setaCCT_nUMBER("NA");
+			exprs = xPath.compile("count(//INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/RESPONSES/RESPONSE)");
+			result = exprs.evaluate(doc, XPathConstants.NUMBER);
+			Double count = (Double) result;
+			int k = (int) Math.round(count);
+			logger.info("total accounts for this ---> file:: " + refId + "  : " + k);
+			if (k > 0) {
+				for (int i = 1; i <= k; i++) {
+					exprs = xPath.compile(
+							"/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/RESPONSES/RESPONSE[" + i + "]/LOAN-DETAILS");
+					result = exprs.evaluate(doc, XPathConstants.NODE);
+					nNode = (Node) result;
+					respPojo = new ResponsePojo();
+					if (nNode.getNodeType() == Node.ELEMENT_NODE) {
+						Element eElement = (Element) nNode;
+						// respPojo.setResno(new CriffUtil().ranDomNum());
+						respPojo.setRefId(refId);
+						respPojo.setTimestamp(timestamp);
+						if (eElement.getElementsByTagName("ACCT-NUMBER").item(0) != null) {
+							respPojo.setaCCT_nUMBER(
+									eElement.getElementsByTagName("ACCT-NUMBER").item(0).getTextContent());
+						} else {
+							respPojo.setaCCT_nUMBER("NA");
+						}
+						if (eElement.getElementsByTagName("CREDIT-GUARANTOR").item(0) != null) {
+							respPojo.setcREDIT_gUARANTOR(
+									eElement.getElementsByTagName("CREDIT-GUARANTOR").item(0).getTextContent());
+						} else {
+							respPojo.setcREDIT_gUARANTOR("NA");
+						}
+						if (eElement.getElementsByTagName("ACCT-TYPE").item(0) != null) {
+							respPojo.setaCCT_tYPE(eElement.getElementsByTagName("ACCT-TYPE").item(0).getTextContent());
+						} else {
+							respPojo.setaCCT_tYPE("NA");
+						}
+						if (eElement.getElementsByTagName("DATE-REPORTED").item(0) != null) {
+							respPojo.setdATE_rEPORTED(
+									eElement.getElementsByTagName("DATE-REPORTED").item(0).getTextContent());
+						} else {
+							respPojo.setdATE_rEPORTED("NA");
+						}
+						if (eElement.getElementsByTagName("OWNERSHIP-IND").item(0) != null) {
+							respPojo.setoWNERSHIP_iND(
+									eElement.getElementsByTagName("OWNERSHIP-IND").item(0).getTextContent());
+						} else {
+							respPojo.setoWNERSHIP_iND("NA");
+						}
+						if (eElement.getElementsByTagName("ACCOUNT-STATUS").item(0) != null) {
+							respPojo.setaCCOUNT_sTATUS(
+									eElement.getElementsByTagName("ACCOUNT-STATUS").item(0).getTextContent());
+						} else {
+							respPojo.setaCCOUNT_sTATUS("NA");
+						}
+						if (eElement.getElementsByTagName("DISBURSED-AMT").item(0) != null) {
+							respPojo.setdISBURSED_aMT(
+									eElement.getElementsByTagName("DISBURSED-AMT").item(0).getTextContent());
+						} else {
+							respPojo.setdISBURSED_aMT("NA");
+						}
+						if (eElement.getElementsByTagName("DISBURSED-DATE").item(0) != null) {
+							respPojo.setdISBURSED_dATE(
+									eElement.getElementsByTagName("DISBURSED-DATE").item(0).getTextContent());
+						} else {
+							respPojo.setdISBURSED_dATE("NA");
+						}
+						if (eElement.getElementsByTagName("CLOSED-DATE").item(0) != null) {
+							respPojo.setcLOSED_dATE(
+									eElement.getElementsByTagName("CLOSED-DATE").item(0).getTextContent());
+						} else {
+							respPojo.setcLOSED_dATE("NA");
+						}
+						if (eElement.getElementsByTagName("OVERDUE-AMT").item(0) != null) {
+							respPojo.setoVERDUE_aMT(
+									eElement.getElementsByTagName("OVERDUE-AMT").item(0).getTextContent());
+						} else {
+							respPojo.setoVERDUE_aMT("NA");
+						}
+						if (eElement.getElementsByTagName("WRITE-OFF-AMT").item(0) != null) {
+							respPojo.setwRITE_oFF_aMT(
+									eElement.getElementsByTagName("WRITE-OFF-AMT").item(0).getTextContent());
+						} else {
+							respPojo.setwRITE_oFF_aMT("NA");
+						}
+						if (eElement.getElementsByTagName("CURRENT-BAL").item(0) != null) {
+							respPojo.setcURRENT_bAL(
+									eElement.getElementsByTagName("CURRENT-BAL").item(0).getTextContent());
+						} else {
+							respPojo.setcURRENT_bAL("NA");
+						}
+						if (eElement.getElementsByTagName("SECURITY-STATUS").item(0) != null) {
+							respPojo.setsECURITY_sTATUS(
+									eElement.getElementsByTagName("SECURITY-STATUS").item(0).getTextContent());
+						} else {
+							respPojo.setsECURITY_sTATUS("NA");
+						}
+						if (eElement.getElementsByTagName("ORIGINAL-TERM").item(0) != null) {
+							respPojo.setoRIGINAL_tERM(
+									eElement.getElementsByTagName("ORIGINAL-TERM").item(0).getTextContent());
+						} else {
+							respPojo.setoRIGINAL_tERM("NA");
+						}
+						if (eElement.getElementsByTagName("COMBINED-PAYMENT-HISTORY").item(0) != null) {
+							actualS = eElement.getElementsByTagName("COMBINED-PAYMENT-HISTORY").item(0)
+									.getTextContent();
+							respPojo.setcOMBINED_pAYMENT_hISTORY(actualS.substring(0, 10));
+						} else {
+							respPojo.setcOMBINED_pAYMENT_hISTORY("NA");
+						}
+						if (eElement.getElementsByTagName("MATCHED-TYPE").item(0) != null) {
+							respPojo.setmATCHED_tYPE(
+									eElement.getElementsByTagName("MATCHED-TYPE").item(0).getTextContent());
+						} else {
+							respPojo.setmATCHED_tYPE("NA");
+						}
+						if (eElement.getElementsByTagName("WRITTEN-OFF_SETTLED-STATUS").item(0) != null) {
+							respPojo.setwRITTEN_oFF_sETTLED_sTATUS(eElement
+									.getElementsByTagName("WRITTEN-OFF_SETTLED-STATUS").item(0).getTextContent());
+						} else {
+							respPojo.setwRITTEN_oFF_sETTLED_sTATUS("NA");
+						}
+						if (eElement.getElementsByTagName("SETTLEMENT-AMT").item(0) != null) {
+							respPojo.setsETTLEMENT_aMT(
+									eElement.getElementsByTagName("SETTLEMENT-AMT").item(0).getTextContent());
+						} else {
+							respPojo.setsETTLEMENT_aMT("NA");
+						}
+						if (eElement.getElementsByTagName("SUIT-FILED_WILFUL-DEFAULT").item(0) != null) {
+							respPojo.setsUIT_fILED_wILFUL_dEFAULT(eElement
+									.getElementsByTagName("SUIT-FILED_WILFUL-DEFAULT").item(0).getTextContent());
+						} else {
+							respPojo.setsUIT_fILED_wILFUL_dEFAULT("NA");
+						}
+						if (eElement.getElementsByTagName("INSTALLMENT-AMT").item(0) != null) {
+							respPojo.setiNSTALLMENT_aMT(
+									eElement.getElementsByTagName("INSTALLMENT-AMT").item(0).getTextContent());
+						} else {
+							respPojo.setiNSTALLMENT_aMT("NA");
+						}
+						if (eElement.getElementsByTagName("PRINCIPAL-WRITE-OFF-AMT").item(0) != null) {
+							respPojo.setpRINCIPAL_wRITE_oFF_aMT(
+									eElement.getElementsByTagName("PRINCIPAL-WRITE-OFF-AMT").item(0).getTextContent());
+						} else {
+							respPojo.setpRINCIPAL_wRITE_oFF_aMT("NA");
+						}
 					}
-					if (eElement.getElementsByTagName("CREDIT-GUARANTOR").item(0) != null) {
-						respPojo.setcREDIT_gUARANTOR(
-								eElement.getElementsByTagName("CREDIT-GUARANTOR").item(0).getTextContent());
-					} else {
-						respPojo.setcREDIT_gUARANTOR("NA");
-					}
-					if (eElement.getElementsByTagName("ACCT-TYPE").item(0) != null) {
-						respPojo.setaCCT_tYPE(eElement.getElementsByTagName("ACCT-TYPE").item(0).getTextContent());
-					} else {
-						respPojo.setaCCT_tYPE("NA");
-					}
-					if (eElement.getElementsByTagName("DATE-REPORTED").item(0) != null) {
-						respPojo.setdATE_rEPORTED(
-								eElement.getElementsByTagName("DATE-REPORTED").item(0).getTextContent());
-					} else {
-						respPojo.setdATE_rEPORTED("NA");
-					}
-					if (eElement.getElementsByTagName("OWNERSHIP-IND").item(0) != null) {
-						respPojo.setoWNERSHIP_iND(
-								eElement.getElementsByTagName("OWNERSHIP-IND").item(0).getTextContent());
-					} else {
-						respPojo.setoWNERSHIP_iND("NA");
-					}
-					if (eElement.getElementsByTagName("ACCOUNT-STATUS").item(0) != null) {
-						respPojo.setaCCOUNT_sTATUS(
-								eElement.getElementsByTagName("ACCOUNT-STATUS").item(0).getTextContent());
-					} else {
-						respPojo.setaCCOUNT_sTATUS("NA");
-					}
-					if (eElement.getElementsByTagName("DISBURSED-AMT").item(0) != null) {
-						respPojo.setdISBURSED_aMT(
-								eElement.getElementsByTagName("DISBURSED-AMT").item(0).getTextContent());
-					} else {
-						respPojo.setdISBURSED_aMT("NA");
-					}
-					if (eElement.getElementsByTagName("DISBURSED-DATE").item(0) != null) {
-						respPojo.setdISBURSED_dATE(
-								eElement.getElementsByTagName("DISBURSED-DATE").item(0).getTextContent());
-					} else {
-						respPojo.setdISBURSED_dATE("NA");
-					}
-					if (eElement.getElementsByTagName("CLOSED-DATE").item(0) != null) {
-						respPojo.setcLOSED_dATE(eElement.getElementsByTagName("CLOSED-DATE").item(0).getTextContent());
-					} else {
-						respPojo.setcLOSED_dATE("NA");
-					}
-					if (eElement.getElementsByTagName("OVERDUE-AMT").item(0) != null) {
-						respPojo.setoVERDUE_aMT(eElement.getElementsByTagName("OVERDUE-AMT").item(0).getTextContent());
-					} else {
-						respPojo.setoVERDUE_aMT("NA");
-					}
-					if (eElement.getElementsByTagName("WRITE-OFF-AMT").item(0) != null) {
-						respPojo.setwRITE_oFF_aMT(
-								eElement.getElementsByTagName("WRITE-OFF-AMT").item(0).getTextContent());
-					} else {
-						respPojo.setwRITE_oFF_aMT("NA");
-					}
-					if (eElement.getElementsByTagName("CURRENT-BAL").item(0) != null) {
-						respPojo.setcURRENT_bAL(eElement.getElementsByTagName("CURRENT-BAL").item(0).getTextContent());
-					} else {
-						respPojo.setcURRENT_bAL("NA");
-					}
-					if (eElement.getElementsByTagName("SECURITY-STATUS").item(0) != null) {
-						respPojo.setsECURITY_sTATUS(
-								eElement.getElementsByTagName("SECURITY-STATUS").item(0).getTextContent());
-					} else {
-						respPojo.setsECURITY_sTATUS("NA");
-					}
-					if (eElement.getElementsByTagName("ORIGINAL-TERM").item(0) != null) {
-						respPojo.setoRIGINAL_tERM(
-								eElement.getElementsByTagName("ORIGINAL-TERM").item(0).getTextContent());
-					} else {
-						respPojo.setoRIGINAL_tERM("NA");
-					}
-					if (eElement.getElementsByTagName("COMBINED-PAYMENT-HISTORY").item(0) != null) {
-						actualS = eElement.getElementsByTagName("COMBINED-PAYMENT-HISTORY").item(0).getTextContent();
-						respPojo.setcOMBINED_pAYMENT_hISTORY(actualS.substring(0, 10));
-					} else {
-						respPojo.setcOMBINED_pAYMENT_hISTORY("NA");
-					}
-					if (eElement.getElementsByTagName("MATCHED-TYPE").item(0) != null) {
-						respPojo.setmATCHED_tYPE(
-								eElement.getElementsByTagName("MATCHED-TYPE").item(0).getTextContent());
-					} else {
-						respPojo.setmATCHED_tYPE("NA");
-					}
-					if (eElement.getElementsByTagName("WRITTEN-OFF_SETTLED-STATUS").item(0) != null) {
-						respPojo.setwRITTEN_oFF_sETTLED_sTATUS(
-								eElement.getElementsByTagName("WRITTEN-OFF_SETTLED-STATUS").item(0).getTextContent());
-					} else {
-						respPojo.setwRITTEN_oFF_sETTLED_sTATUS("NA");
-					}
-					if (eElement.getElementsByTagName("SETTLEMENT-AMT").item(0) != null) {
-						respPojo.setsETTLEMENT_aMT(
-								eElement.getElementsByTagName("SETTLEMENT-AMT").item(0).getTextContent());
-					} else {
-						respPojo.setsETTLEMENT_aMT("NA");
-					}
-					if (eElement.getElementsByTagName("SUIT-FILED_WILFUL-DEFAULT").item(0) != null) {
-						respPojo.setsUIT_fILED_wILFUL_dEFAULT(
-								eElement.getElementsByTagName("SUIT-FILED_WILFUL-DEFAULT").item(0).getTextContent());
-					} else {
-						respPojo.setsUIT_fILED_wILFUL_dEFAULT("NA");
-					}
-					if (eElement.getElementsByTagName("INSTALLMENT-AMT").item(0) != null) {
-						respPojo.setiNSTALLMENT_aMT(
-								eElement.getElementsByTagName("INSTALLMENT-AMT").item(0).getTextContent());
-					} else {
-						respPojo.setiNSTALLMENT_aMT("NA");
-					}
-					if (eElement.getElementsByTagName("PRINCIPAL-WRITE-OFF-AMT").item(0) != null) {
-						respPojo.setpRINCIPAL_wRITE_oFF_aMT(
-								eElement.getElementsByTagName("PRINCIPAL-WRITE-OFF-AMT").item(0).getTextContent());
-					} else {
-						respPojo.setpRINCIPAL_wRITE_oFF_aMT("NA");
-					}
-					try {
-						if(actualS!=null) {
-							System.out.println("actual String:: "+actualS);
-							List<String> stringList = getSplitDataList(actualS);
-							System.out.println("actualstring size:: "+stringList.size());
-							int c=0;
-							for(int f=stringList.size() ; f<48 ; f++)
-							{
-								stringList.add("NA");
-								c++;
-							}
-							System.out.println("differencetobeAddtoList:: "+c);
-							respPojo = getSplitStringMapping(stringList,respPojo);
-							System.out.println("getting required string::between--> ,|<-----");
-							List<String> stringLists = getStringList(actualS); 
-							System.out.println(stringLists.toString());
-							System.out.println("stringLists:: "+stringLists.size());
-							System.out.println("getting dpds::::");
-							List<Integer> dpdList = getDpdList(stringLists);
-							respPojo=getDpdStringMapping(dpdList,respPojo);
-							System.out.println(dpdList.size());
-							System.out.println("before::" +dpdList);
-							List<Integer> postiveList = dpdList.stream()
-		                            .filter(number -> number >= 0)
-		                            .collect(Collectors.toList());
-							System.out.println(postiveList);
-							Optional<Integer> maxNumber = postiveList.stream().max(Integer::compareTo);
-							respPojo.setHigh_dpd(maxNumber.get());
-							System.out.println("maxdpd:: "+maxNumber.get());
-							int sumofdpd = postiveList.stream().reduce(0, Integer::sum);
-							System.out.println("sumofDPD::" +sumofdpd);
-							int avgDpd = sumofdpd/(postiveList.size());
-							System.out.println("Avg:: "+avgDpd);
-							respPojo.setAvg_dpd(avgDpd);
-					        logger.info("respPojo:: "+ respPojo.toString());
-					}
-					
-					}
-					catch(Exception e) {
-						logger.info("::insertion error "+e);
-					}
-					respPojoRepo.save(respPojo);
+					insertIntoDb(actualS, respPojo, i);
 				}
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("response data insertion error::: " + e);
 		}
-		return 0;
+		Thread.sleep(200);
+	}
+
+	private void insertIntoDb(String actualS, ResponsePojo respPojo, int i) {
+		ResponsePojo respStatusPojo = null;
+		List<String> stringList = getSplitDataList(actualS);
+		// logger.info("Combined History Months splited List size:: "
+		// +stringList.size());
+		int c = 0;
+		for (int f = stringList.size(); f < 48; f++) {
+			stringList.add("NA");
+			c++;
+		}
+		// logger.info("differences months to be Add to List size:: " + c);
+		respPojo = getSplitStringMapping(stringList, respPojo);
+		// logger.info("getting required string::between--> ,|<-----");
+		List<String> stringLists = getStringList(actualS);
+		List<Integer> dpdList = getDpdList(stringLists);
+		respPojo = getDpdStringMapping(dpdList, respPojo);
+		// logger.info("dpdListSize:: "+dpdList.size());
+		// logger.info("before::" + dpdList);
+		List<Integer> postiveList = dpdList.stream().filter(number -> number >= 0).collect(Collectors.toList());
+		// logger.info("positive List:: "+postiveList);
+		Optional<Integer> maxNumber = postiveList.stream().max(Integer::compareTo);
+		respPojo.setHigh_dpd(maxNumber.get());
+		// logger.info("maxdpd:: " + maxNumber.get());
+		int sumofdpd = postiveList.stream().reduce(0, Integer::sum);
+		// logger.info("sumofDPD::" + sumofdpd);
+		int avgDpd = sumofdpd / (postiveList.size());
+		// logger.info("Avg:: " + avgDpd);
+		respPojo.setAvg_dpd(avgDpd);
+		try {
+			respStatusPojo = respPojoRepo.save(respPojo);
+			if (respStatusPojo != null) {
+				logger.info("Combined History Data is for this account:: " + respStatusPojo.getaCCT_tYPE()
+						+ " Account_Reported Date " + respStatusPojo.getdATE_rEPORTED() + " Loan amount "
+						+ respStatusPojo.getdISBURSED_aMT() + "  account :: " + i + " serial no "
+						+ respStatusPojo.getResno());
+			}
+		} catch (Exception e) {
+			logger.info("DBINSERT ERROR:: " + e);
+		}
 	}
 
 	private ResponsePojo getDpdStringMapping(List<Integer> dpdList, ResponsePojo respPojo) {
-		for(int l=0;l<dpdList.size();l++) {
-			respPojo.setDpd0(dpdList.get(0));
-			respPojo.setDpd1(dpdList.get(1));
-			respPojo.setDpd2(dpdList.get(2));
-			respPojo.setDpd3(dpdList.get(3));
-			respPojo.setDpd4(dpdList.get(4));
-			respPojo.setDpd5(dpdList.get(5));
-			respPojo.setDpd6(dpdList.get(6));
-			respPojo.setDpd7(dpdList.get(7));
-			respPojo.setDpd8(dpdList.get(8));
-			respPojo.setDpd9(dpdList.get(9));
-			respPojo.setDpd10(dpdList.get(10));
-			respPojo.setDpd11(dpdList.get(11));
-			respPojo.setDpd12(dpdList.get(12));
-			respPojo.setDpd13(dpdList.get(13));
-			respPojo.setDpd14(dpdList.get(14));
-			respPojo.setDpd15(dpdList.get(15));
-			respPojo.setDpd16(dpdList.get(16));
-			respPojo.setDpd17(dpdList.get(17));
-			respPojo.setDpd18(dpdList.get(18));
-			respPojo.setDpd19(dpdList.get(19));
-			respPojo.setDpd20(dpdList.get(20));
-			respPojo.setDpd21(dpdList.get(21));
-			respPojo.setDpd22(dpdList.get(22));
-			respPojo.setDpd23(dpdList.get(23));
-			respPojo.setDpd24(dpdList.get(24));
-			respPojo.setDpd25(dpdList.get(25));
-			respPojo.setDpd26(dpdList.get(26));
-			respPojo.setDpd27(dpdList.get(27));
-			respPojo.setDpd28(dpdList.get(28));
-			respPojo.setDpd29(dpdList.get(29));
-			respPojo.setDpd30(dpdList.get(30));
-			respPojo.setDpd31(dpdList.get(31));
-			respPojo.setDpd32(dpdList.get(32));
-			respPojo.setDpd33(dpdList.get(33));
-			respPojo.setDpd34(dpdList.get(34));
-			respPojo.setDpd35(dpdList.get(35));
-			
-			respPojo.setDpd36(dpdList.get(36));
-			respPojo.setDpd37(dpdList.get(37));
-			respPojo.setDpd38(dpdList.get(38));
-			respPojo.setDpd39(dpdList.get(39));
-			respPojo.setDpd40(dpdList.get(40));
-			respPojo.setDpd41(dpdList.get(41));
-			respPojo.setDpd42(dpdList.get(42));
-			respPojo.setDpd43(dpdList.get(43));
-			respPojo.setDpd44(dpdList.get(44));
-			respPojo.setDpd45(dpdList.get(45));
-			respPojo.setDpd46(dpdList.get(46));
-			respPojo.setDpd47(dpdList.get(44));
-			
-		}// TODO Auto-generated method stub
+		// for (int l = 0; l < dpdList.size(); l++) {
+		respPojo.setDpd0(dpdList.get(0));
+		respPojo.setDpd1(dpdList.get(1));
+		respPojo.setDpd2(dpdList.get(2));
+		respPojo.setDpd3(dpdList.get(3));
+		respPojo.setDpd4(dpdList.get(4));
+		respPojo.setDpd5(dpdList.get(5));
+		respPojo.setDpd6(dpdList.get(6));
+		respPojo.setDpd7(dpdList.get(7));
+		respPojo.setDpd8(dpdList.get(8));
+		respPojo.setDpd9(dpdList.get(9));
+		respPojo.setDpd10(dpdList.get(10));
+		respPojo.setDpd11(dpdList.get(11));
+		respPojo.setDpd12(dpdList.get(12));
+		respPojo.setDpd13(dpdList.get(13));
+		respPojo.setDpd14(dpdList.get(14));
+		respPojo.setDpd15(dpdList.get(15));
+		respPojo.setDpd16(dpdList.get(16));
+		respPojo.setDpd17(dpdList.get(17));
+		respPojo.setDpd18(dpdList.get(18));
+		respPojo.setDpd19(dpdList.get(19));
+		respPojo.setDpd20(dpdList.get(20));
+		respPojo.setDpd21(dpdList.get(21));
+		respPojo.setDpd22(dpdList.get(22));
+		respPojo.setDpd23(dpdList.get(23));
+		respPojo.setDpd24(dpdList.get(24));
+		respPojo.setDpd25(dpdList.get(25));
+		respPojo.setDpd26(dpdList.get(26));
+		respPojo.setDpd27(dpdList.get(27));
+		respPojo.setDpd28(dpdList.get(28));
+		respPojo.setDpd29(dpdList.get(29));
+		respPojo.setDpd30(dpdList.get(30));
+		respPojo.setDpd31(dpdList.get(31));
+		respPojo.setDpd32(dpdList.get(32));
+		respPojo.setDpd33(dpdList.get(33));
+		respPojo.setDpd34(dpdList.get(34));
+		respPojo.setDpd35(dpdList.get(35));
+		respPojo.setDpd36(dpdList.get(36));
+		respPojo.setDpd37(dpdList.get(37));
+		respPojo.setDpd38(dpdList.get(38));
+		respPojo.setDpd39(dpdList.get(39));
+		respPojo.setDpd40(dpdList.get(40));
+		respPojo.setDpd41(dpdList.get(41));
+		respPojo.setDpd42(dpdList.get(42));
+		respPojo.setDpd43(dpdList.get(43));
+		respPojo.setDpd44(dpdList.get(44));
+		respPojo.setDpd45(dpdList.get(45));
+		respPojo.setDpd46(dpdList.get(46));
+		respPojo.setDpd47(dpdList.get(44));
+
+		// } // TODO Auto-generated method stub
 		return respPojo;
 	}
 
 	private ResponsePojo getSplitStringMapping(List<String> stringList, ResponsePojo respPojo) {
 		// TODO Auto-generated method stub
-		for(int k=0;k<stringList.size()-1;k++) {
-			respPojo.setSplit0(stringList.get(0));
-			respPojo.setSplit1(stringList.get(1));
-			respPojo.setSplit2(stringList.get(2));
-			respPojo.setSplit3(stringList.get(3));
-			respPojo.setSplit4(stringList.get(4));
-			respPojo.setSplit5(stringList.get(5));
-			respPojo.setSplit6(stringList.get(6));
-			respPojo.setSplit7(stringList.get(7));
-			respPojo.setSplit8(stringList.get(8));
-			respPojo.setSplit9(stringList.get(9));
-			respPojo.setSplit10(stringList.get(10));
-			respPojo.setSplit11(stringList.get(11));
-			respPojo.setSplit12(stringList.get(12));
-			respPojo.setSplit13(stringList.get(13));
-			respPojo.setSplit14(stringList.get(14));
-			respPojo.setSplit15(stringList.get(15));
-			respPojo.setSplit16(stringList.get(16));
-			respPojo.setSplit17(stringList.get(17));
-			respPojo.setSplit18(stringList.get(18));
-			respPojo.setSplit19(stringList.get(19));
-			respPojo.setSplit20(stringList.get(20));
-			respPojo.setSplit21(stringList.get(21));
-			respPojo.setSplit22(stringList.get(22));
-			respPojo.setSplit23(stringList.get(23));
-			respPojo.setSplit24(stringList.get(24));
-			respPojo.setSplit25(stringList.get(25));
-			respPojo.setSplit26(stringList.get(26));
-			respPojo.setSplit27(stringList.get(27));
-			respPojo.setSplit28(stringList.get(28));
-			respPojo.setSplit29(stringList.get(29));
-			respPojo.setSplit30(stringList.get(30));
-			respPojo.setSplit31(stringList.get(31));
-			respPojo.setSplit32(stringList.get(32));
-			respPojo.setSplit33(stringList.get(33));
-			respPojo.setSplit34(stringList.get(34));
-			respPojo.setSplit35(stringList.get(35));
-			
-			respPojo.setSplit36(stringList.get(36));
-			respPojo.setSplit37(stringList.get(37));
-			respPojo.setSplit38(stringList.get(38));
-			respPojo.setSplit39(stringList.get(39));
-			respPojo.setSplit40(stringList.get(40));
-			respPojo.setSplit41(stringList.get(41));
-			respPojo.setSplit42(stringList.get(42));
-			respPojo.setSplit43(stringList.get(43));
-			respPojo.setSplit44(stringList.get(44));
-			respPojo.setSplit45(stringList.get(45));
-		}
+		// for (int k = 0; k < stringList.size(); k++) {
+		respPojo.setSplit0(stringList.get(0));
+		respPojo.setSplit1(stringList.get(1));
+		respPojo.setSplit2(stringList.get(2));
+		respPojo.setSplit3(stringList.get(3));
+		respPojo.setSplit4(stringList.get(4));
+		respPojo.setSplit5(stringList.get(5));
+		respPojo.setSplit6(stringList.get(6));
+		respPojo.setSplit7(stringList.get(7));
+		respPojo.setSplit8(stringList.get(8));
+		respPojo.setSplit9(stringList.get(9));
+		respPojo.setSplit10(stringList.get(10));
+		respPojo.setSplit11(stringList.get(11));
+		respPojo.setSplit12(stringList.get(12));
+		respPojo.setSplit13(stringList.get(13));
+		respPojo.setSplit14(stringList.get(14));
+		respPojo.setSplit15(stringList.get(15));
+		respPojo.setSplit16(stringList.get(16));
+		respPojo.setSplit17(stringList.get(17));
+		respPojo.setSplit18(stringList.get(18));
+		respPojo.setSplit19(stringList.get(19));
+		respPojo.setSplit20(stringList.get(20));
+		respPojo.setSplit21(stringList.get(21));
+		respPojo.setSplit22(stringList.get(22));
+		respPojo.setSplit23(stringList.get(23));
+		respPojo.setSplit24(stringList.get(24));
+		respPojo.setSplit25(stringList.get(25));
+		respPojo.setSplit26(stringList.get(26));
+		respPojo.setSplit27(stringList.get(27));
+		respPojo.setSplit28(stringList.get(28));
+		respPojo.setSplit29(stringList.get(29));
+		respPojo.setSplit30(stringList.get(30));
+		respPojo.setSplit31(stringList.get(31));
+		respPojo.setSplit32(stringList.get(32));
+		respPojo.setSplit33(stringList.get(33));
+		respPojo.setSplit34(stringList.get(34));
+		respPojo.setSplit35(stringList.get(35));
+		respPojo.setSplit36(stringList.get(36));
+		respPojo.setSplit37(stringList.get(37));
+		respPojo.setSplit38(stringList.get(38));
+		respPojo.setSplit39(stringList.get(39));
+		respPojo.setSplit40(stringList.get(40));
+		respPojo.setSplit41(stringList.get(41));
+		respPojo.setSplit42(stringList.get(42));
+		respPojo.setSplit43(stringList.get(43));
+		respPojo.setSplit44(stringList.get(44));
+		respPojo.setSplit45(stringList.get(45));
+		respPojo.setSplit46(stringList.get(46));
+		respPojo.setSplit47(stringList.get(47));
+		// }
 		return respPojo;
 	}
 
@@ -1182,39 +1220,33 @@ public class CriffReportService {
 		// TODO Auto-generated method stub
 		List<String> sList = new ArrayList<String>();
 		String[] arrOfStr = s.split("\\|");
-        for (String w : arrOfStr) {
-        	 
-        	 sList.add(w);
-        } 
+		for (String w : arrOfStr) {
+
+			sList.add(w);
+		}
 		return sList;
 	}
 
 	private List<Integer> getDpdList(List<String> stringList) {
 		// TODO Auto-generated method stub
-		System.out.println(stringList.toString());
 		List<Integer> dpdValueList = new ArrayList<Integer>();
-		int y=0,i;
-		int addingsize = 48-stringList.size();
-		int listSizes=stringList.size()+addingsize;
-		System.out.println(listSizes);
-		System.out.println(stringList.size());
-		for(i=0; i<listSizes; i++)
-		{
-				//System.out.println(i);
-				if(i<stringList.size())
-				{
-					String res = stringList.get(i);
-					if(res.contains("XXX") && res.length()==3)
-					{
-						y=0;
-					}
-					else {
-						y=Integer.parseInt(res);
-					}
+		int y = 0, i;
+		int addingsize = 48 - stringList.size();
+		int listSizes = stringList.size() + addingsize;
+		// logger.info("list size::" + listSizes);
+		// logger.info("string List size:: " + stringList.size());
+		for (i = 0; i < listSizes; i++) {
+			// logger.info(i);
+			if (i < stringList.size()) {
+				String res = stringList.get(i);
+				if (res.contains("XXX") && res.length() == 3) {
+					y = 0;
+				} else {
+					y = Integer.parseInt(res);
 				}
-				else {
-					y=-1;
-				}
+			} else {
+				y = -1;
+			}
 			dpdValueList.add(y);
 		}
 		return dpdValueList;
@@ -1222,21 +1254,55 @@ public class CriffReportService {
 
 	private List<String> getStringList(String s) {
 		// TODO Auto-generated method stub
-		System.out.println("sss:: "+s);
 		List<String> sList = new ArrayList<String>();
 		String[] arrOfStr = s.split("\\|");
-        for (String w : arrOfStr) {
-        	 String extractedSubstring = w.substring(w.indexOf(",") + 1, w.indexOf("/"));
-        	 sList.add(extractedSubstring);
-        } 
+		for (String w : arrOfStr) {
+			String checkString = checkUpperPatter(w);
+			sList.add(checkString);
+		}
 		return sList;
 	}
-	
-	
-	private int alertS(Document doc) throws XPathExpressionException {
+
+	private static String checkUpperPatter(String str) {
+		String value = null;
+		String t = str.substring(str.indexOf(",") + 1, str.indexOf("/")); /// 000
+		if (t.contains("XXX") || t.contains("000")) {
+			String lower = checkLower(str);
+			if (t.contains("XXX") && lower.equalsIgnoreCase("XXX")) {
+				value = "0";
+			} else if (t.equalsIgnoreCase(lower)) {
+				value = "-1";
+			} else if (lower.equalsIgnoreCase("XXX")) {
+				value = "0";
+			} else if (lower.equalsIgnoreCase("STD")) {
+				value = "0";
+			} else if (lower.equalsIgnoreCase("SUB")) {
+				value = "90";
+			} else if (lower.equalsIgnoreCase("SMA")) {
+				value = "45";
+			} else if (lower.equalsIgnoreCase("DBT") || lower.equalsIgnoreCase("LOS")) {
+				value = "600";
+			}
+
+		} else {
+			value = t;
+		}
+		return value;
+	}
+
+	private static String checkLower(String str) {
+		// TODO Auto-generated method stub
+		String result = null;
+		int index = str.indexOf('/');
+		if (index != -1 && index < str.length() - 1) {
+			result = str.substring(index + 1).trim();
+		}
+		return result;
+	}
+
+	private void alertS(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		Alerts alerts = null;
-		// List<Alerts> alertsList = new ArrayList<Alerts>();
 		exprs = xPath.compile("count(/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/ALERTS/ALERT)");
 		result = exprs.evaluate(doc, XPathConstants.NUMBER);
 		Double alcount = (Double) result;
@@ -1248,7 +1314,7 @@ public class CriffReportService {
 				alerts = new Alerts();
 				if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 					Element eElement = (Element) nNode;
-					alerts.setSno(new CriffUtil().ranDomNum());
+					// alerts.setSno(new CriffUtil().ranDomNum());
 					alerts.setRefId(refId);
 					alerts.setTimestamp(timestamp);
 					if (eElement.getElementsByTagName("ALERT-DESC").item(0) != null) {
@@ -1256,18 +1322,16 @@ public class CriffReportService {
 					} else {
 						alerts.setaLERT_dESC("NA");
 					}
-					logger.info("alerts::: "+ alerts.toString());
+					logger.info("alerts::: " + alerts.getSno() + " refid " + refId);
 					alertRepo.save(alerts);
 				}
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("alerts data insertion error:: " + e);
 		}
-		return 0;
 	}
 
-	private int secondAc(Document doc) throws XPathExpressionException {
+	private void secondAc(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		SecondaryAccountsSummary secondaryAccountsSummaryPojo = new SecondaryAccountsSummary();
 		exprs = xPath.compile("/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/ACCOUNTS-SUMMARY/SECONDARY-ACCOUNTS-SUMMARY");
@@ -1276,7 +1340,7 @@ public class CriffReportService {
 		try {
 			if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 				Element eElement = (Element) nNode;
-				secondaryAccountsSummaryPojo.setSano(new CriffUtil().ranDomNum());
+				// secondaryAccountsSummaryPojo.setSano(new CriffUtil().ranDomNum());
 				secondaryAccountsSummaryPojo.setRefId(refId);
 				secondaryAccountsSummaryPojo.setTimestamp(timestamp);
 				if (eElement.getElementsByTagName("SECONDARY-NUMBER-OF-ACCOUNTS").item(0) != null) {
@@ -1333,17 +1397,16 @@ public class CriffReportService {
 				} else {
 					secondaryAccountsSummaryPojo.setsECONDARY_dISBURSED_aMOUNT("NA");
 				}
-				logger.info("secondaryAccountsSummaryPojo"+ secondaryAccountsSummaryPojo.toString());
+				logger.info("secondaryAccountsSummaryPojo"
+						+ secondaryAccountsSummaryPojo.getsECONDARY_nUMBER_oF_aCCOUNTS() + " refid " + refId);
 				secondaryAcSumRepo.save(secondaryAccountsSummaryPojo);
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("Secondary ac data insertion error :: " + e);
 		}
-		return 0;
 	}
 
-	private int primaryAc(Document doc) throws XPathExpressionException {
+	private void primaryAc(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		PrimaryAccountsSummaryPojo primaryAccountsSummaryPojo = new PrimaryAccountsSummaryPojo();
 		exprs = xPath.compile("/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/ACCOUNTS-SUMMARY/PRIMARY-ACCOUNTS-SUMMARY");
@@ -1352,7 +1415,7 @@ public class CriffReportService {
 		try {
 			if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 				Element eElement = (Element) nNode;
-				primaryAccountsSummaryPojo.setPno(new CriffUtil().ranDomNum());
+				// primaryAccountsSummaryPojo.setPno(new CriffUtil().ranDomNum());
 				primaryAccountsSummaryPojo.setRefId(refId);
 				primaryAccountsSummaryPojo.setTimestamp(timestamp);
 				if (eElement.getElementsByTagName("PRIMARY-NUMBER-OF-ACCOUNTS").item(0) != null) {
@@ -1409,17 +1472,16 @@ public class CriffReportService {
 				} else {
 					primaryAccountsSummaryPojo.setpRIMARY_dISBURSED_aMOUNT("NA");
 				}
-				logger.info("primaryAccountsSummaryPojo:: "+ primaryAccountsSummaryPojo.toString());
+				logger.info("primaryAccountsSummaryPojo:: " + primaryAccountsSummaryPojo.getpRIMARY_nUMBER_oF_aCCOUNTS()
+						+ " refId " + refId);
 				primaryAcSumRepo.save(primaryAccountsSummaryPojo);
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("primary ac summary data insertion error:: " + e);
 		}
-		return 0;
 	}
 
-	private int derivedAt(Document doc) throws XPathExpressionException {
+	private void derivedAt(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		DerivedAttributesPojo derivedAttributesPojo = new DerivedAttributesPojo();
 		exprs = xPath.compile("/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/ACCOUNTS-SUMMARY/DERIVED-ATTRIBUTES");
@@ -1428,7 +1490,7 @@ public class CriffReportService {
 		try {
 			if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 				Element eElement = (Element) nNode;
-				derivedAttributesPojo.setDno(new CriffUtil().ranDomNum());
+				// derivedAttributesPojo.setDno(new CriffUtil().ranDomNum());
 				derivedAttributesPojo.setRefId(refId);
 				derivedAttributesPojo.setTimestamp(timestamp);
 				if (eElement.getElementsByTagName("INQUIRIES-IN-LAST-SIX-MONTHS").item(0) != null) {
@@ -1473,22 +1535,17 @@ public class CriffReportService {
 				} else {
 					derivedAttributesPojo.setnEW_dELINQ_aCCOUNT_iN_lAST_sIX_mONTHS("NA");
 				}
-				logger.info("derivedAttributesPojo:: "+ derivedAttributesPojo.toString());
+				logger.info("derivedAttributesPojo:: " + derivedAttributesPojo.getDno() + " refId " + refId);
 				derivedAtRepo.save(derivedAttributesPojo);
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("Dervied attributes data insertion error:: " + e);
 		}
-		return 0;
 	}
 
-	
-	private int nameVariation(Document doc) throws XPathExpressionException {
+	private void nameVariation(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		NameVariationPojo nameVariationPojo = null;
-		// List<NameVariationPojo> nameVariationList = new
-		// ArrayList<NameVariationPojo>();
 		exprs = xPath.compile(
 				"count(/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/PERSONAL-INFO-VARIATION/NAME-VARIATIONS/VARIATION)");
 		result = exprs.evaluate(doc, XPathConstants.NUMBER);
@@ -1503,7 +1560,7 @@ public class CriffReportService {
 				nameVariationPojo = new NameVariationPojo();
 				if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 					Element eElement = (Element) nNode;
-					nameVariationPojo.setDno(new CriffUtil().ranDomNum());
+					// nameVariationPojo.setDno(new CriffUtil().ranDomNum());
 					nameVariationPojo.setRefId(refId);
 					nameVariationPojo.setTimestamp(timestamp);
 					if (eElement.getElementsByTagName("VALUE").item(0) != null) {
@@ -1517,24 +1574,18 @@ public class CriffReportService {
 					} else {
 						nameVariationPojo.setReportedDate("NA");
 					}
-					// nameVariationList.add(nameVariationPojo);
-					logger.info("nameVairations :: "+nameVariationPojo.toString());
+					logger.info("nameVairations :: " + nameVariationPojo.getDno() + " refId:: " + refId);
 					nameVariationRepo.save(nameVariationPojo);
 				}
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("Name Variation insertion error:: " + e);
 		}
-		return 0;
 	}
-	
-	
-	private int emailVaiation(Document doc) throws XPathExpressionException {
+
+	private void emailVaiation(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		EmailVariationPojo emailVariationPojo = new EmailVariationPojo();
-		// List<EmailVariationPojo> emailVariationPojoPojoList = new
-		// ArrayList<EmailVariationPojo>();
 		exprs = xPath.compile(
 				"count(/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/PERSONAL-INFO-VARIATION/EMAIL-VARIATIONS/VARIATION)");
 		result = exprs.evaluate(doc, XPathConstants.NUMBER);
@@ -1548,7 +1599,7 @@ public class CriffReportService {
 				nNode = (Node) result;
 				if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 					Element eElement = (Element) nNode;
-					emailVariationPojo.setEno(new CriffUtil().ranDomNum());
+					// emailVariationPojo.setEno(new CriffUtil().ranDomNum());
 					emailVariationPojo.setRefId(refId);
 					emailVariationPojo.setTimestamp(timestamp);
 					if (eElement.getElementsByTagName("VALUE").item(0) != null) {
@@ -1562,23 +1613,18 @@ public class CriffReportService {
 					} else {
 						emailVariationPojo.setReportedDate("NA");
 					}
-					// emailVariationPojoPojoList.add(emailVariationPojo);
-					logger.info("emailVariationPojo:: "+ emailVariationPojo.toString());
+					logger.info("emailVariationPojo:: " + emailVariationPojo.getReportedDate() + " refid " + refId);
 					emailVariationRepo.save(emailVariationPojo);
 				}
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("Email Variation Pojo Data insertion error :: " + e);
 		}
-		return 0;
 	}
 
-	private int rationCardVariation(Document doc) throws XPathExpressionException {
+	private void rationCardVariation(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		RationCardVariationPojo rationCardVariationPojo = new RationCardVariationPojo();
-		// List<RationCardVariationPojo> rationCardVariationPojoList = new
-		// ArrayList<RationCardVariationPojo>();
 		exprs = xPath.compile(
 				"count(/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/PERSONAL-INFO-VARIATION/RATION-CARD-VARIATIONS/VARIATION)");
 		result = exprs.evaluate(doc, XPathConstants.NUMBER);
@@ -1591,7 +1637,7 @@ public class CriffReportService {
 				result = exprs.evaluate(doc, XPathConstants.NODE);
 				nNode = (Node) result;
 				if (nNode.getNodeType() == Node.ELEMENT_NODE) {
-					rationCardVariationPojo.setRno(new CriffUtil().ranDomNum());
+					// rationCardVariationPojo.setRno(new CriffUtil().ranDomNum());
 					rationCardVariationPojo.setRefId(refId);
 					rationCardVariationPojo.setTimestamp(timestamp);
 					Element eElement = (Element) nNode;
@@ -1607,23 +1653,19 @@ public class CriffReportService {
 					} else {
 						rationCardVariationPojo.setReportedDate("NA");
 					}
-					// rationCardVariationPojoList.add(rationCardVariationPojo);
-					logger.info("rationCardVariationPojo:: "+rationCardVariationPojo.toString());
+					logger.info("rationCardVariationPojo:: " + rationCardVariationPojo.getReportedDate() + "  refid  "
+							+ refId);
 					rationCardVariationRepo.save(rationCardVariationPojo);
 				}
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("rationcard data insertion error :: " + e);
 		}
-		return 0;
 	}
 
-	private int phVariation(Document doc) throws XPathExpressionException {
+	private void phVariation(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		PhoneVariationPojo phoneVariationPojo = null;
-		// List<PhoneVariationPojo> phoneVariationPojoList = new
-		// ArrayList<PhoneVariationPojo>();
 		exprs = xPath.compile(
 				"count(/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/PERSONAL-INFO-VARIATION/PHONE-NUMBER-VARIATIONS/VARIATION)");
 		result = exprs.evaluate(doc, XPathConstants.NUMBER);
@@ -1638,7 +1680,7 @@ public class CriffReportService {
 				phoneVariationPojo = new PhoneVariationPojo();
 				if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 					Element eElement = (Element) nNode;
-					phoneVariationPojo.setPno(new CriffUtil().ranDomNum());
+					// phoneVariationPojo.setPno(new CriffUtil().ranDomNum());
 					phoneVariationPojo.setRefId(refId);
 					phoneVariationPojo.setTimestamp(timestamp);
 					if (eElement.getElementsByTagName("VALUE").item(0) != null) {
@@ -1652,23 +1694,18 @@ public class CriffReportService {
 					} else {
 						phoneVariationPojo.setReportedDate("NA");
 					}
-					// phoneVariationPojoList.add(phoneVariationPojo);
-					logger.info("phoneVariationPojo :: "+phoneVariationPojo.toString());
+					logger.info("phoneVariationPojo :: " + phoneVariationPojo.getReportedDate() + " refId " + refId);
 					phoneVariationRepo.save(phoneVariationPojo);
 				}
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("ph variation data insertion error:: " + e);
 		}
-		return 0;
 	}
 
-	private int passPortVariation(Document doc) throws XPathExpressionException {
+	private void passPortVariation(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		PassporVariationPojo passporVariationPojo = new PassporVariationPojo();
-		// List<PassporVariationPojo> PassporVariationPojoList = new
-		// ArrayList<PassporVariationPojo>();
 		exprs = xPath.compile(
 				"count(/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/PERSONAL-INFO-VARIATION/PASSPORT-VARIATIONS/VARIATION)");
 		result = exprs.evaluate(doc, XPathConstants.NUMBER);
@@ -1682,7 +1719,7 @@ public class CriffReportService {
 				nNode = (Node) result;
 				if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 					Element eElement = (Element) nNode;
-					passporVariationPojo.setPpno(new CriffUtil().ranDomNum());
+					// passporVariationPojo.setPpno(new CriffUtil().ranDomNum());
 					passporVariationPojo.setRefId(refId);
 					passporVariationPojo.setTimestamp(timestamp);
 					if (eElement.getElementsByTagName("VALUE").item(0) != null) {
@@ -1696,23 +1733,18 @@ public class CriffReportService {
 					} else {
 						passporVariationPojo.setReportedDate("NA");
 					}
-					// PassporVariationPojoList.add(passporVariationPojo);
-					logger.info("passporVariationPojo:: "+passporVariationPojo.toString());
+					logger.info("passporVariationPojo:: " + passporVariationPojo.getReportedDate() + " refId " + refId);
 					passportVariationRepo.save(passporVariationPojo);
 				}
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("passport data insertion error ::" + e);
 		}
-		return 0;
 	}
 
-	private int voterVariation(Document doc) throws XPathExpressionException {
+	private void voterVariation(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		VoterIdVariationPojo voterIdVariationPojo = new VoterIdVariationPojo();
-		// List<VoterIdVariationPojo> voterIdVariationPojoList = new
-		// ArrayList<VoterIdVariationPojo>();
 		exprs = xPath.compile(
 				"count(/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/PERSONAL-INFO-VARIATION/VOTER-ID-VARIATIONS/VARIATION)");
 		result = exprs.evaluate(doc, XPathConstants.NUMBER);
@@ -1726,7 +1758,7 @@ public class CriffReportService {
 				nNode = (Node) result;
 				if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 					Element eElement = (Element) nNode;
-					voterIdVariationPojo.setVno(new CriffUtil().ranDomNum());
+					// voterIdVariationPojo.setVno(new CriffUtil().ranDomNum());
 					voterIdVariationPojo.setRefId(refId);
 					voterIdVariationPojo.setTimestamp(timestamp);
 					if (eElement.getElementsByTagName("VALUE").item(0) != null) {
@@ -1740,23 +1772,18 @@ public class CriffReportService {
 					} else {
 						voterIdVariationPojo.setReportedDate("NA");
 					}
-					// voterIdVariationPojoList.add(voterIdVariationPojo);
-					logger.info("voterIdVariationPojo:: "+voterIdVariationPojo.toString());
+					logger.info("voterIdVariationPojo:: " + voterIdVariationPojo.getReportedDate() + " refId " + refId);
 					voterVariationRepo.save(voterIdVariationPojo);
 				}
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("voter variation data insertion error::" + e);
 		}
-		return 0;
 	}
 
-	private int dobVariation(Document doc) throws XPathExpressionException {
+	private void dobVariation(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		DobVariationPojo dobVariationPojo = new DobVariationPojo();
-		// List<DobVariationPojo> dobVariationPojoList = new
-		// ArrayList<DobVariationPojo>();
 		exprs = xPath.compile(
 				"count(/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/PERSONAL-INFO-VARIATION/DATE-OF-BIRTH-VARIATIONS/VARIATION)");
 		result = exprs.evaluate(doc, XPathConstants.NUMBER);
@@ -1770,7 +1797,7 @@ public class CriffReportService {
 				nNode = (Node) result;
 				if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 					Element eElement = (Element) nNode;
-					dobVariationPojo.setDno(new CriffUtil().ranDomNum());
+					// dobVariationPojo.setDno(new CriffUtil().ranDomNum());
 					dobVariationPojo.setRefId(refId);
 					dobVariationPojo.setTimestamp(timestamp);
 					if (eElement.getElementsByTagName("VALUE").item(0) != null) {
@@ -1784,23 +1811,18 @@ public class CriffReportService {
 					} else {
 						dobVariationPojo.setReportedDate("NA");
 					}
-					// dobVariationPojoList.add(dobVariationPojo);
-					logger.info("dobVariationPojo:: "+dobVariationPojo.toString());
+					logger.info("dobVariationPojo:: " + dobVariationPojo.getDno() + " refId " + refId);
 					dobVariationRepo.save(dobVariationPojo);
 				}
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("dob variation data insertion error::" + e);
 		}
-		return 0;
 	}
 
-	private int dlVariation(Document doc) throws XPathExpressionException {
+	private void dlVariation(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		DrivingLicenseVariationPojo drivingLicenseVariationPojo = new DrivingLicenseVariationPojo();
-		// List<DrivingLicenseVariationPojo> drivingLicenseVariationPojoList = new
-		// ArrayList<DrivingLicenseVariationPojo>();
 		exprs = xPath.compile(
 				"count(/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/PERSONAL-INFO-VARIATION/DRIVING-LICENSE-VARIATIONS/VARIATION)");
 		result = exprs.evaluate(doc, XPathConstants.NUMBER);
@@ -1814,7 +1836,7 @@ public class CriffReportService {
 				nNode = (Node) result;
 				if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 					Element eElement = (Element) nNode;
-					drivingLicenseVariationPojo.setDno(new CriffUtil().ranDomNum());
+					// drivingLicenseVariationPojo.setDno(new CriffUtil().ranDomNum());
 					drivingLicenseVariationPojo.setRefId(refId);
 					drivingLicenseVariationPojo.setTimestamp(timestamp);
 					if (eElement.getElementsByTagName("VALUE").item(0) != null) {
@@ -1829,23 +1851,19 @@ public class CriffReportService {
 					} else {
 						drivingLicenseVariationPojo.setReportedDate("NA");
 					}
-					// drivingLicenseVariationPojoList.add(drivingLicenseVariationPojo);
-					logger.info("drivingLicenseVariationPojo:: "+ drivingLicenseVariationPojo.toString());
+					logger.info("drivingLicenseVariationPojo:: " + drivingLicenseVariationPojo.getDno() + " refid "
+							+ refId);
 					dlVariationRepo.save(drivingLicenseVariationPojo);
 				}
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("Dlvariation data insertion error::" + e);
 		}
-		return 0;
 	}
 
-	private int panVariation(Document doc) throws XPathExpressionException {
+	private void panVariation(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		PanVariationsPojo panVariationsPojo = new PanVariationsPojo();
-		// List<PanVariationsPojo> panVariationsPojoList = new
-		// ArrayList<PanVariationsPojo>();
 		exprs = xPath.compile(
 				"count(/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/PERSONAL-INFO-VARIATION/PAN-VARIATIONS/VARIATION)");
 		result = exprs.evaluate(doc, XPathConstants.NUMBER);
@@ -1859,7 +1877,7 @@ public class CriffReportService {
 				nNode = (Node) result;
 				if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 					Element eElement = (Element) nNode;
-					panVariationsPojo.setSno(new CriffUtil().ranDomNum());
+					// panVariationsPojo.setSno(new CriffUtil().ranDomNum());
 					panVariationsPojo.setRefId(refId);
 					panVariationsPojo.setTimestamp(timestamp);
 					if (eElement.getElementsByTagName("VALUE").item(0) != null) {
@@ -1873,22 +1891,18 @@ public class CriffReportService {
 					} else {
 						panVariationsPojo.setReportedDate("NA");
 					}
-					logger.info("panVariationsPojo:: "+panVariationsPojo.toString());
+					logger.info("panVariationsPojo:: " + panVariationsPojo.getReportedDate() + " refid  " + refId);
 					panVariationRepo.save(panVariationsPojo);
 				}
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("pan variation insertion error:: " + e);
 		}
-		return 0;
 	}
 
-	private int adderssVariation(Document doc) throws XPathExpressionException {
+	private void adderssVariation(Document doc, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		AddressVariationPojo addressVariationPojo = null;
-		// List<AddressVariationPojo> addressVariationPojoList = new
-		// ArrayList<AddressVariationPojo>();
 		exprs = xPath.compile(
 				"count(/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/PERSONAL-INFO-VARIATION/ADDRESS-VARIATIONS/VARIATION)");
 		result = exprs.evaluate(doc, XPathConstants.NUMBER);
@@ -1903,7 +1917,7 @@ public class CriffReportService {
 				addressVariationPojo = new AddressVariationPojo();
 				if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 					Element eElement = (Element) nNode;
-					addressVariationPojo.setSno(new CriffUtil().ranDomNum());
+					// addressVariationPojo.setSno(new CriffUtil().ranDomNum());
 					addressVariationPojo.setRefId(refId);
 					addressVariationPojo.setTimestamp(timestamp);
 					if (eElement.getElementsByTagName("VALUE").item(0) != null) {
@@ -1917,21 +1931,17 @@ public class CriffReportService {
 					} else {
 						addressVariationPojo.setReportedDate("NA");
 					}
-					// addressVariationPojoList.add(addressVariationPojo);
-					logger.info("address variations::  "+ addressVariationPojo.toString());
+					logger.info(
+							"address variations::  " + addressVariationPojo.getReportedDate() + " : refid: " + refId);
 					addressVariationRepo.save(addressVariationPojo);
 				}
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("address variation insertion error::" + e);
 		}
-		return 0;
 	}
 
-	
-
-	private int requestData(Document doc, Criff criff) throws XPathExpressionException {
+	private void requestData(Document doc, Criff criff, String refId) throws XPathExpressionException {
 		// TODO Auto-generated method stub
 		exprs = xPath.compile("/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/REQUEST");
 		result = exprs.evaluate(doc, XPathConstants.NODE);
@@ -1940,9 +1950,15 @@ public class CriffReportService {
 			RequestPojo requestPojo = new RequestPojo();
 			try {
 				if (nNode.getNodeType() == Node.ELEMENT_NODE) {
+					if (criff.getAddress2()=="" || criff.getAddress2().isBlank() || criff.getAddress2().isEmpty()
+							|| criff.getAddress2().length() <= 0) {
+						criff.setAddress2("NA");
+					}
 					Element eElement = (Element) nNode;
-					String address = criff.getAddress1().concat(" ").concat(criff.getAddress2().concat(" ")).concat(criff.getCity().concat(" ")).concat(criff.getState().concat(" ")).concat(criff.getPincode());
-					requestPojo.setReqNo(new CriffUtil().ranDomNum());
+					String address = criff.getAddress1().concat(" ").concat(criff.getAddress2().concat(" "))
+							.concat(criff.getCity().concat(" ")).concat(criff.getState().concat(" "))
+							.concat(criff.getPincode());
+					// requestPojo.setReqNo(new CriffUtil().ranDomNum());
 					requestPojo.setRefid(refId);
 					requestPojo.settIME_sTAMP(timestamp);
 					requestPojo.setId_type_1(criff.getKyctypeId());
@@ -1952,7 +1968,7 @@ public class CriffReportService {
 					requestPojo.setAddress(address);
 					requestPojo.setPhone(criff.getPh());
 					requestPojo.setGender(criff.getGender());
-					
+
 					if (eElement.getElementsByTagName("NAME").item(0) != null) {
 						requestPojo.setnAME(eElement.getElementsByTagName("NAME").item(0).getTextContent());
 					} else {
@@ -2070,20 +2086,19 @@ public class CriffReportService {
 					} else {
 						requestPojo.setiOI("NA");
 					}
+					logger.info("requestPojo:: " + requestPojo + "  refId:: " + refId);
+					reqRep.save(requestPojo);
 				}
-				logger.info("requestPojo:: "+requestPojo);
-				reqRep.save(requestPojo);
-				return 1;
+				
 			} catch (Exception e) {
 				logger.info("Request data insertion error:: " + e);
 			}
 		} catch (Exception e) {
 			logger.info("Request data insertion error:: " + e);
 		}
-		return 0;
 	}
 
-	private int statusDetails(Document doc) throws XPathExpressionException, InterruptedException {
+	private void statusDetails(Document doc, String refId) throws XPathExpressionException, InterruptedException {
 		// TODO Auto-generated method stub
 		StatusDetails statusDetails = null;
 		exprs = xPath.compile("count(/INDV-REPORT-FILE/INDV-REPORTS/INDV-REPORT/STATUS-DETAILS/STATUS)");
@@ -2096,7 +2111,7 @@ public class CriffReportService {
 				nNode = (Node) result;
 				if (nNode.getNodeType() == Node.ELEMENT_NODE) {
 					statusDetails = new StatusDetails();
-					statusDetails.setsNo(new CriffUtil().ranDomNum());
+					// statusDetails.setsNo(new CriffUtil().ranDomNum());
 					statusDetails.setRefid(refId);
 					statusDetails.settIMEtIME_sTAMP(timestamp);
 					Element eElement = (Element) nNode;
@@ -2112,17 +2127,33 @@ public class CriffReportService {
 						statusDetails.setoPTION_sTATUS("NA");
 					}
 				}
-				logger.info("statusDetails:: "+statusDetails.toString());
+				logger.info("statusDetails:: " + i + " refId::" + refId);
 				statusRepo.save(statusDetails);
 			}
-			return 1;
 		} catch (Exception e) {
 			logger.info("statusDetails data insertion error:: " + e);
 		}
 
-		return 0;
 	}
 
-	
+	public List<Criff> getCriffTotalRecords() {
+		// TODO Auto-generated method stub
+		return criffRepo.findAllByDbstatus();
+	}
+
+	public Criff getCriffRecords() {
+		// TODO Auto-generated method stub
+		return criffRepo.getRecord();
+	}
+
+	/*
+	 * @Scheduled(fixedRate = 60000) // Runs every 1 minute public void public void
+	 * SinglecriffRecord() throws XPathExpressionException,
+	 * ParserConfigurationException, SAXException, IOException,
+	 * GeneralSecurityException, InterruptedException { Criff criff =
+	 * getCriffRecords(); logger.info("total records::: " +
+	 * criff.toString()); this.save(criff); Thread.sleep(120000); // This will
+	 * pausethe thread for 2 minutes (120,000 ms) }
+	 */
 
 }

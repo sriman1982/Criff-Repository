@@ -1,7 +1,11 @@
 package com.springboot.sqlserver.entity;
 
+import java.util.UUID;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -9,18 +13,19 @@ import jakarta.persistence.Table;
 @Table(name = "voter_variation")
 public class VoterIdVariationPojo {
 	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	@Column(name = "vno")
-	private int vno;
-	
-	private String refId,timestamp;
+	private UUID vno;
 
-	private String value,reportedDate;
+	private String refId, timestamp;
 
-	public int getVno() {
+	private String value, reportedDate;
+
+	public UUID getVno() {
 		return vno;
 	}
 
-	public void setVno(int vno) {
+	public void setVno(UUID vno) {
 		this.vno = vno;
 	}
 
@@ -61,5 +66,5 @@ public class VoterIdVariationPojo {
 		return "VoterIdVariationPojo [vno=" + vno + ", refId=" + refId + ", timestamp=" + timestamp + ", value=" + value
 				+ ", reportedDate=" + reportedDate + "]";
 	}
-	
+
 }

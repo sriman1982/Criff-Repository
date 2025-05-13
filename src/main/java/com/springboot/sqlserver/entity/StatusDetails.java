@@ -1,7 +1,11 @@
 package com.springboot.sqlserver.entity;
 
+import java.util.UUID;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -10,19 +14,22 @@ import jakarta.persistence.Table;
 public class StatusDetails {
 
 	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	@Column(name = "sNo")
-	private int sNo;
+	private UUID sNo;
 
 	private String refid, oPTIONS, oPTION_sTATUS, eRRORS, tIMEtIME_sTAMP;
 
-	public int getsNo() {
+	
+	
+	public UUID getsNo() {
 		return sNo;
 	}
 
-	public void setsNo(int sNo) {
+	public void setsNo(UUID sNo) {
 		this.sNo = sNo;
 	}
-	
+
 	public String getRefid() {
 		return refid;
 	}

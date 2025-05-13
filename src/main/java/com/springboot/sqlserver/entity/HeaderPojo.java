@@ -1,6 +1,10 @@
 package com.springboot.sqlserver.entity;
+import java.util.UUID;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -9,8 +13,9 @@ import jakarta.persistence.Table;
 public class HeaderPojo {
 
 	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	@Column(name = "hno")
-	private int hno;
+	private UUID hno;
 	
 	private String refid, dATE_oF_rEQUEST, pREPARED_fOR, pREPARED_fOR_iD, dATE_oF_iSSUE, bATCH_iD, rEPORT_iD,tIME_sTAMP;
 
@@ -32,15 +37,19 @@ public class HeaderPojo {
 
 
 
-	public Integer getHno() {
+	
+
+
+	public UUID getHno() {
 		return hno;
 	}
 
 
 
-	public void setHno(Integer hno) {
+	public void setHno(UUID hno) {
 		this.hno = hno;
 	}
+
 
 
 	public String getRefid() {

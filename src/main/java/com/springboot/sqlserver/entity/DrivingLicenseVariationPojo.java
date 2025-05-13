@@ -1,7 +1,11 @@
 package com.springboot.sqlserver.entity;
 
+import java.util.UUID;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -9,18 +13,21 @@ import jakarta.persistence.Table;
 @Table(name = "dl_variation")
 public class DrivingLicenseVariationPojo {
 	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	@Column(name = "dno")
-	private int dno;
+	private UUID dno;
 	
 	private String refId,timestamp;
 
 	private String value,reportedDate;
 
-	public int getDno() {
+	
+
+	public UUID getDno() {
 		return dno;
 	}
 
-	public void setDno(int dno) {
+	public void setDno(UUID dno) {
 		this.dno = dno;
 	}
 

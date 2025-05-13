@@ -40,8 +40,9 @@ public class ScoringFactores {
 	}
 
 	private String getScoreFactorDesciption(String substring) {
+		new ScoreFactorCode();
 		// TODO Auto-generated method stub
-		ScoreFactorCode scfCode = ScoreFactorCode.valueOf(substring);
-		return scfCode.getDescription();
+		String scfCode = ScoreFactorCode.factorCodes(substring);
+		return scfCode;
 	}
 }

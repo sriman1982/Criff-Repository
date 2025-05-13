@@ -1,7 +1,11 @@
 package com.springboot.sqlserver.entity;
 
+import java.util.UUID;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -9,8 +13,9 @@ import jakarta.persistence.Table;
 @Table(name = "secondary_account_summary")
 public class SecondaryAccountsSummary {
 	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	@Column(name = "sano")
-	private int sano;
+	private UUID sano;
 	
 	private String refId,timestamp;
 	
@@ -19,11 +24,12 @@ public class SecondaryAccountsSummary {
 			sECONDARY_uNSECURED_nUMBER_oF_aCCOUNTS, sECONDARY_uNTAGGED_nUMBER_oF_aCCOUNTS, sECONDARY_cURRENT_bALANCE,
 			sECONDARY_sANCTIONED_aMOUNT, sECONDARY_dISBURSED_aMOUNT;
 
-	public int getSano() {
+
+	public UUID getSano() {
 		return sano;
 	}
 
-	public void setSano(int sano) {
+	public void setSano(UUID sano) {
 		this.sano = sano;
 	}
 

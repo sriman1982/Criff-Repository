@@ -1,7 +1,12 @@
 package com.springboot.sqlserver.entity;
 
+
+import java.util.UUID;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -9,8 +14,9 @@ import jakarta.persistence.Table;
 @Table(name = "loan_details_response")
 public class ResponsePojo {
 	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	@Column(name = "resno")
-	private int resno;
+	private UUID resno;
 	
 	private String refId,timestamp;
 	private String aCCT_nUMBER,
@@ -140,11 +146,10 @@ public class ResponsePojo {
 	split48,
 	split49;
 	
-	
-	public int getResno() {
+	public UUID getResno() {
 		return resno;
 	}
-	public void setResno(int resno) {
+	public void setResno(UUID resno) {
 		this.resno = resno;
 	}
 	public String getRefId() {

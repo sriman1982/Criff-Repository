@@ -1,5 +1,7 @@
 package com.springboot.sqlserver.entity;
 
+import java.util.UUID;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -11,19 +13,29 @@ import jakarta.persistence.Table;
 @Table(name = "criff")
 public class Criff {
 	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	@Column(name = "sno")
-	private int sno;
+	private String sno;
 
+//	@Id
+//	@GeneratedValue(strategy = GenerationType.AUTO)
+//	@Column(name = "sno")
+//	private UUID sno;
+	
+	
 	private String cibilid,firstName,last_name,ph,gender,kyctypeId,kycdocno,
 	kyctypeId2,kycdocno2,address1,address2,city,state,pincode,requiredamount,
-	criffUrl,criffXmlUrl,customerType,appname,status,rem_1,rem_2,rem_3;
+	criffUrl,criffXmlUrl,customerType,appname,status,rem_1,rem_2,rem_3,createdtime,completiontime,dbstatus,accsumloans,totalloans;
 
-	public int getSno() {
+	
+
+	
+
+	public String getSno() {
 		return sno;
 	}
 
-	public void setSno(int sno) {
+	public void setSno(String sno) {
 		this.sno = sno;
 	}
 
@@ -211,6 +223,46 @@ public class Criff {
 		this.rem_3 = rem_3;
 	}
 
+	public String getCreatedtime() {
+		return createdtime;
+	}
+
+	public void setCreatedtime(String createdtime) {
+		this.createdtime = createdtime;
+	}
+
+	public String getCompletiontime() {
+		return completiontime;
+	}
+
+	public void setCompletiontime(String completiontime) {
+		this.completiontime = completiontime;
+	}
+
+	public String getDbstatus() {
+		return dbstatus;
+	}
+
+	public void setDbstatus(String dbstatus) {
+		this.dbstatus = dbstatus;
+	}
+
+	public String getAccsumloans() {
+		return accsumloans;
+	}
+
+	public void setAccsumloans(String accsumloans) {
+		this.accsumloans = accsumloans;
+	}
+
+	public String getTotalloans() {
+		return totalloans;
+	}
+
+	public void setTotalloans(String totalloans) {
+		this.totalloans = totalloans;
+	}
+
 	@Override
 	public String toString() {
 		return "Criff [sno=" + sno + ", cibilid=" + cibilid + ", firstName=" + firstName + ", last_name=" + last_name
@@ -218,8 +270,8 @@ public class Criff {
 				+ ", kyctypeId2=" + kyctypeId2 + ", kycdocno2=" + kycdocno2 + ", address1=" + address1 + ", address2="
 				+ address2 + ", city=" + city + ", state=" + state + ", pincode=" + pincode + ", requiredamount="
 				+ requiredamount + ", criffUrl=" + criffUrl + ", criffXmlUrl=" + criffXmlUrl + ", customerType="
-				+ customerType + ", appname=" + appname + "]";
+				+ customerType + ", appname=" + appname + ", status=" + status + ", rem_1=" + rem_1 + ", rem_2=" + rem_2
+				+ ", rem_3=" + rem_3 + ", createdtime=" + createdtime + ", completiontime=" + completiontime
+				+ ", dbstatus=" + dbstatus + ", accsumloans=" + accsumloans + ", totalloans=" + totalloans + "]";
 	}
-	
-
 }

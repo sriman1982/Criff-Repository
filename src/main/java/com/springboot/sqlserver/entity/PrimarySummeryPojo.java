@@ -1,7 +1,11 @@
 package com.springboot.sqlserver.entity;
 
+import java.util.UUID;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -9,18 +13,19 @@ import jakarta.persistence.Table;
 @Table(name = "indv_primary")
 public class PrimarySummeryPojo {
 	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	@Column(name = "indno")
-	private int indno;
+	private UUID indno;
 	
 	private String refId,timestamp;
 
 	private String nO_oF_dEFAULT_aCCOUNTS,tOTAL_rESPONSES,nO_oF_cLOSED_aCCOUNTS,nO_oF_aCTIVE_aCCOUNTS,nO_oF_oTHER_mFIS,nO_oF_oWN_mFIS;
 
-	public int getIndno() {
+	public UUID getIndno() {
 		return indno;
 	}
 
-	public void setIndno(int indno) {
+	public void setIndno(UUID indno) {
 		this.indno = indno;
 	}
 
